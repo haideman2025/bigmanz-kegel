@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useExercise, type TrainingCategory } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
+import { AchievementsSection, DailyMissions } from "@/components/Achievements";
 
 const categoryConfig: Record<TrainingCategory, { label: string; icon: React.ReactNode; color: string }> = {
   kegel: { label: "Kegel", icon: <Dumbbell className="w-3.5 h-3.5" />, color: "oklch(0.72 0.15 195)" },
@@ -225,6 +226,30 @@ export default function Progress() {
             ))}
             <span className="text-[9px] text-muted-foreground/50">Nhiều</span>
           </div>
+        </motion.div>
+      </div>
+
+      {/* Daily Missions */}
+      <div className="px-4 mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.18 }}
+        >
+          <DailyMissions />
+        </motion.div>
+      </div>
+
+      {/* Achievements */}
+      <div className="px-4 mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.22 }}
+          className="rounded-2xl p-4"
+          style={{ background: "oklch(0.13 0.025 240)", border: "1px solid oklch(0.22 0.03 240 / 0.5)" }}
+        >
+          <AchievementsSection />
         </motion.div>
       </div>
 

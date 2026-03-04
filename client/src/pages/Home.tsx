@@ -18,10 +18,12 @@ import {
   Brain,
   BookOpen,
   ExternalLink,
+  Settings,
 } from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
 import BubbleParticles from "@/components/BubbleParticles";
+import { DailyMissions } from "@/components/Achievements";
 import { hasCompletedAssessment, loadAssessment } from "./Assessment";
 import {
   HeroIllustration,
@@ -76,6 +78,19 @@ export default function Home() {
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.10_0.02_240/0.3)] via-transparent to-background" />
         <BubbleParticles count={8} intensity={0.4} />
+
+        {/* Settings button */}
+        <button
+          onClick={() => navigate("/settings")}
+          className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center"
+          style={{
+            background: "oklch(0.14 0.025 240 / 0.5)",
+            border: "1px solid oklch(0.22 0.03 240 / 0.3)",
+            backdropFilter: "blur(8px)",
+          }}
+        >
+          <Settings className="w-4 h-4 text-muted-foreground" />
+        </button>
 
         <div className="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
           <motion.div
@@ -343,6 +358,19 @@ export default function Home() {
           </button>
         </motion.div>
       </div>
+
+      {/* Daily Missions */}
+      {assessed && (
+        <div className="relative z-10 px-4 mt-4">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.68 }}
+          >
+            <DailyMissions />
+          </motion.div>
+        </div>
+      )}
 
       {/* Today's Activity */}
       <div className="relative z-10 px-4 mt-4 pb-24">
