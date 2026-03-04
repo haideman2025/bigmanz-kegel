@@ -9,6 +9,22 @@ import { Lock, ChevronRight, Waves } from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
 
+// Program thumbnail images
+const PROGRAM_THUMBS: Record<string, string> = {
+  surface:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-d3Vu5oqzVWpxjbXFgpxVrQ.webp",
+  shallow:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-5EWVmAqnHqkKCBPDDJsNfQ.webp",
+  mid:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-5W7vXtjLve5guy9n87agBj.webp",
+  deep:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-HmhcDU5xMCjfJfdWmoUYNF.webp",
+  abyss:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-nrdc45tRGVSqgRNBNNHqJc.webp",
+  hadal:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-cEgxA5jAf3iRvs4Lm4TE9L.webp",
+};
+
 export default function Programs() {
   const [, navigate] = useLocation();
   const { programs, isLevelUnlocked, progress } = useExercise();
@@ -179,7 +195,23 @@ export default function Programs() {
                           )}
                         </div>
 
-                        <div className="flex-shrink-0 ml-3">
+                        <div className="flex-shrink-0 ml-3 flex items-center gap-2">
+                          {/* Program thumbnail */}
+                          {unlocked && PROGRAM_THUMBS[program.id] && (
+                            <div
+                              className="w-14 h-14 rounded-lg overflow-hidden"
+                              style={{
+                                border: "1px solid oklch(0.22 0.03 240 / 0.3)",
+                              }}
+                            >
+                              <img
+                                src={PROGRAM_THUMBS[program.id]}
+                                alt={program.nameVi}
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
                           {unlocked ? (
                             <ChevronRight className="w-5 h-5 text-muted-foreground" />
                           ) : (
