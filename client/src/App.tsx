@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { AuthGate } from "./components/AuthGate";
 import Home from "./pages/Home";
 import Training from "./pages/Training";
 import Programs from "./pages/Programs";
@@ -15,19 +16,34 @@ import AssessmentResult from "./pages/AssessmentResult";
 import Settings from "./pages/Settings";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 
+/** Wrap a component with AuthGate for protected routes */
+function withAuth(Component: React.ComponentType<any>) {
+  return function ProtectedRoute(props: any) {
+    return (
+      <AuthGate>
+        <Component {...props} />
+      </AuthGate>
+    );
+  };
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      {/* PUBLIC routes - no auth needed */}
       <Route path="/assessment" component={Assessment} />
       <Route path="/assessment/result" component={AssessmentResult} />
-      <Route path="/training" component={Training} />
-      <Route path="/training/:programId" component={Training} />
-      <Route path="/programs" component={Programs} />
-      <Route path="/progress" component={Progress} />
-      <Route path="/learn" component={Learn} />
-      <Route path="/shop" component={Shop} />
-      <Route path="/settings" component={Settings} />
+
+      {/* PROTECTED routes - require login */}
+      <Route path="/" component={withAuth(Home)} />
+      <Route path="/training" component={withAuth(Training)} />
+      <Route path="/training/:programId" component={withAuth(Training)} />
+      <Route path="/programs" component={withAuth(Programs)} />
+      <Route path="/progress" component={withAuth(Progress)} />
+      <Route path="/learn" component={withAuth(Learn)} />
+      <Route path="/shop" component={withAuth(Shop)} />
+      <Route path="/settings" component={withAuth(Settings)} />
+
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

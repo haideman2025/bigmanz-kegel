@@ -27,6 +27,9 @@ import {
   Star,
 } from "lucide-react";
 import { loadAssessment, type AssessmentAnswers } from "./Assessment";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
+import { UserPlus } from "lucide-react";
 
 interface Recommendation {
   startLevel: number;
@@ -265,6 +268,7 @@ function generateRecommendation(answers: AssessmentAnswers): Recommendation {
 
 export default function AssessmentResult() {
   const [, navigate] = useLocation();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
   const [showAfter, setShowAfter] = useState(false);
 
@@ -673,29 +677,54 @@ export default function AssessmentResult() {
 
       {/* Start Training CTA */}
       <div className="px-4 mt-6">
-        <motion.button
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.6 }}
-          onClick={() => navigate(`/training/${recommendation.programId}`)}
-          className="w-full py-4 rounded-xl font-semibold font-display text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-all"
-          style={{
-            background: "linear-gradient(135deg, oklch(0.72 0.15 195 / 0.2), oklch(0.60 0.15 195 / 0.15))",
-            border: "1.5px solid oklch(0.72 0.15 195 / 0.4)",
-            color: "oklch(0.90 0.08 195)",
-            boxShadow: "0 0 30px oklch(0.72 0.15 195 / 0.15), 0 0 60px oklch(0.72 0.15 195 / 0.05)",
-          }}
-        >
-          Bắt đầu tập — Level {recommendation.startLevel} ({recommendation.startLevelName})
-          <ChevronRight className="w-4 h-4" />
-        </motion.button>
-
-        <button
-          onClick={() => navigate("/")}
-          className="w-full mt-3 py-3 text-muted-foreground text-[12px] font-display text-center"
-        >
-          Về trang chủ
-        </button>
+        {isAuthenticated ? (
+          <>
+            <motion.button
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.6 }}
+              onClick={() => navigate(`/training/${recommendation.programId}`)}
+              className="w-full py-4 rounded-xl font-semibold font-display text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-all"
+              style={{
+                background: "linear-gradient(135deg, oklch(0.72 0.15 195 / 0.2), oklch(0.60 0.15 195 / 0.15))",
+                border: "1.5px solid oklch(0.72 0.15 195 / 0.4)",
+                color: "oklch(0.90 0.08 195)",
+                boxShadow: "0 0 30px oklch(0.72 0.15 195 / 0.15), 0 0 60px oklch(0.72 0.15 195 / 0.05)",
+              }}
+            >
+              Bắt đầu tập — Level {recommendation.startLevel} ({recommendation.startLevelName})
+              <ChevronRight className="w-4 h-4" />
+            </motion.button>
+            <button
+              onClick={() => navigate("/")}
+              className="w-full mt-3 py-3 text-muted-foreground text-[12px] font-display text-center"
+            >
+              Về trang chủ
+            </button>
+          </>
+        ) : (
+          <>
+            <motion.button
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.6 }}
+              onClick={() => { window.location.href = getLoginUrl(); }}
+              className="w-full py-4 rounded-xl font-semibold font-display text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-all"
+              style={{
+                background: "linear-gradient(135deg, oklch(0.72 0.15 195), oklch(0.60 0.15 195))",
+                color: "oklch(0.98 0.01 240)",
+                boxShadow: "0 4px 20px oklch(0.72 0.15 195 / 0.3), 0 0 60px oklch(0.72 0.15 195 / 0.1)",
+              }}
+            >
+              <UserPlus className="w-4 h-4" />
+              Đăng ký miễn phí để bắt đầu
+              <ChevronRight className="w-4 h-4" />
+            </motion.button>
+            <p className="text-center text-muted-foreground text-[10px] mt-3">
+              Tạo tài khoản miễn phí để mở khóa lộ trình cá nhân hóa
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

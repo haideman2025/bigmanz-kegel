@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { trpc } from "@/lib/trpc";
 
 // Types
 export type TrainingCategory = "kegel" | "meditation" | "bodyweight";
@@ -336,9 +337,35 @@ const ExerciseContext = createContext<ExerciseContextType | null>(null);
 
 export function ExerciseProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveProgressMutation = trpc.progress.save.useMutation();
+  const { data: serverProgress } = trpc.progress.get.useQuery(undefined, {
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  // Load progress from server on first auth (merge with local)
+  useEffect(() => {
+    if (serverProgress && typeof serverProgress === 'object') {
+      const sp = serverProgress as UserProgress;
+      // Merge: take the one with more sessions
+      setProgress(prev => {
+        if (sp.totalSessions > prev.totalSessions) {
+          saveProgress(sp); // update localStorage too
+          return sp;
+        }
+        return prev;
+      });
+    }
+  }, [serverProgress]);
 
   useEffect(() => {
     saveProgress(progress);
+    // Debounced sync to server
+    if (syncTimer.current) clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => {
+      saveProgressMutation.mutate({ progressData: progress });
+    }, 2000);
   }, [progress]);
 
   const getToday = () => new Date().toISOString().split("T")[0];

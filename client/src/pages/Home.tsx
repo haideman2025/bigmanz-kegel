@@ -21,6 +21,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
+import { useAuth } from "@/_core/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
 import BubbleParticles from "@/components/BubbleParticles";
 import { DailyMissions } from "@/components/Achievements";
@@ -33,6 +34,10 @@ import {
 } from "@/components/Illustrations";
 
 export default function Home() {
+  // The userAuth hooks provides authentication state
+  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
+  let { user, loading, error, isAuthenticated, logout } = useAuth();
+
   const [, navigate] = useLocation();
   const { progress, programs, getTodayRecord, kegelPrograms } = useExercise();
   const todayRecord = getTodayRecord();
