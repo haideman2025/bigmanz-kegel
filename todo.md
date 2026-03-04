@@ -24,3 +24,19 @@
 - [x] Pre-training guide screen
 - [x] Fix training flow (direct to countdown)
 - [x] Image Replacement - Eliminate CDN Dependencies (SVG illustrations)
+
+## Customer Journey Touchpoints
+- [x] Create Onboarding welcome flow (3-step intro after first login)
+- [x] Create PostTrainingCTA (contextual product recommendation after training)
+- [x] Create UTM link builder for attribution tracking
+- [x] Integrate PostTrainingCTA into Training completion screen
+- [x] Integrate Onboarding into Home page for first-time users
+- [x] Add share achievement functionality (Web Share API + Facebook fallback)
+- [x] Streak milestone celebrations (3/7/14/30 day markers)
+
+## Future
+- [ ] Push notifications for daily reminders
+- [ ] ManyChat integration for automated follow-up
+- [ ] Email drip campaign integration
+- [ ] Referral tracking system
+- [ ] A/B testing for product recommendations

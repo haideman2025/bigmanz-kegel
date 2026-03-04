@@ -26,6 +26,7 @@ import ExerciseGuide from "@/components/ExerciseGuide";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { PROGRAM_IMAGES, getGuideData } from "@/components/ProgramGuide";
 import { BookOpen, Info, Target, AlertTriangle } from "lucide-react";
+import PostTrainingCTA from "@/components/PostTrainingCTA";
 
 type TrainingState = "guide" | "ready" | "active" | "paused" | "complete";
 
@@ -93,6 +94,7 @@ function TrainingSession({
   onComplete: (duration: number) => void;
   onExit: () => void;
 }) {
+  const { progress } = useExercise();
   const [state, setState] = useState<TrainingState>(showGuideFirst ? "guide" : "ready");
   const [currentRep, setCurrentRep] = useState(0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -650,12 +652,22 @@ function TrainingSession({
               </button>
             </motion.div>
 
+            {/* Post-Training Product Recommendation */}
+            <PostTrainingCTA
+              programId={program.id}
+              programName={program.nameVi}
+              streak={progress.currentStreak}
+              totalSessions={progress.totalSessions}
+              duration={totalElapsed}
+              reps={program.reps}
+            />
+
             {/* Motivational quote */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1 }}
-              className="text-muted-foreground/40 text-[10px] mt-8 text-center italic font-display"
+              transition={{ delay: 1.2 }}
+              className="text-muted-foreground/40 text-[10px] mt-4 text-center italic font-display"
             >
               "Endurance has depth" — BIG MANZ
             </motion.p>
