@@ -44,20 +44,7 @@ export interface UserProgress {
   categoryStats: Record<TrainingCategory, { sessions: number; totalTime: number }>;
 }
 
-// CDN URLs
-const CDN = {
-  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-2rjZJnhqPRFdFkPrjqTvPT.png",
-  hold: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold-gTUQxHVBrqcN7xtABPFhAi.png",
-  relax: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax-j8BUhVYsGNKNNwvFkRzLFi.png",
-  breathing: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-kZjCuAjTpXp3pJALVjJVmh.png",
-  quickSqueeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-4aCVbLMRKuT2xGBwGjfCjp.png",
-  endurance: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-bBhXLN2XFCqFnCcqN2JMQH.png",
-  staircase: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-dxkfJqGkGXJjZXDqJJcXVP.png",
-  posture: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-5JHxwNKDdKSJJBfqmqwHKi.png",
-  positions: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide-2ypyaLRQzSCNJcVpKBRzuX.png",
-  meditation: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/meditation-guide-AaWGbPxF5C9qWJNrHXAvQU.webp",
-  findMuscle: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-gvUxFYCLjWKPtEE5pVEbSn.png",
-};
+// No CDN dependencies — all illustrations are inline SVG components in Illustrations.tsx
 
 // ========== KEGEL PROGRAMS ==========
 const KEGEL_PROGRAMS: ExerciseProgram[] = [
@@ -75,7 +62,6 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 60,
     reps: 10,
-    image: CDN.squeeze,
     productTip: "Sử dụng F1 DEPTH FOUNDATION trước khi tập để tăng lưu thông máu vùng sàn chậu",
   },
   {
@@ -92,7 +78,6 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 80,
     reps: 10,
-    image: CDN.endurance,
     productTip: "Kết hợp F1 Gel massage vùng đáy chậu giúp tăng hiệu quả tập luyện",
   },
   {
@@ -110,7 +95,6 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 110,
     reps: 10,
-    image: CDN.hold,
     productTip: "C1 DEPTH CONTROL giúp tăng cường kiểm soát — sử dụng trước khi cần",
   },
   {
@@ -127,11 +111,9 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
       { type: "relax", duration: 3, label: "Thả", instruction: "Thả hoàn toàn, thở sâu" },
     ],
     totalDuration: 150,
-    reps: 10,
-    image: CDN.staircase,
-  },
+    reps: 10,  },
   {
-    id: "abyssal",
+    id: "midnight",
     category: "kegel",
     name: "Abyssal Zone",
     nameVi: "Vùng Vực Thẳm",
@@ -149,7 +131,6 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 175,
     reps: 7,
-    image: CDN.quickSqueeze,
   },
   {
     id: "hadal",
@@ -172,7 +153,6 @@ const KEGEL_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 240,
     reps: 6,
-    image: CDN.posture,
   },
 ];
 
@@ -193,7 +173,6 @@ const MEDITATION_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 114,
     reps: 6,
-    image: CDN.meditation,
     productTip: "Thư giãn sau khi tập với F1 DEPTH FOUNDATION — massage nhẹ nhàng giúp lưu thông máu",
   },
   {
@@ -212,7 +191,6 @@ const MEDITATION_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 128,
     reps: 8,
-    image: CDN.meditation,
   },
   {
     id: "power-breath",
@@ -233,7 +211,6 @@ const MEDITATION_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 180,
     reps: 6,
-    image: CDN.breathing,
   },
 ];
 
@@ -254,7 +231,6 @@ const BODYWEIGHT_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 130,
     reps: 10,
-    image: CDN.posture,
     productTip: "Bôi F1 DEPTH FOUNDATION vùng đáy chậu trước khi tập để tăng lưu thông máu",
   },
   {
@@ -272,7 +248,6 @@ const BODYWEIGHT_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 128,
     reps: 8,
-    image: CDN.positions,
   },
   {
     id: "plank-kegel",
@@ -290,7 +265,6 @@ const BODYWEIGHT_PROGRAMS: ExerciseProgram[] = [
     ],
     totalDuration: 160,
     reps: 10,
-    image: CDN.staircase,
   },
 ];
 

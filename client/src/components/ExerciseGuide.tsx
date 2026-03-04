@@ -1,48 +1,18 @@
 /**
  * DESIGN: Deep Current — Ocean Depth / Men's Health Platform
- * ExerciseGuide: Shows LARGE infographic illustrations during training.
- * Supports all step types: squeeze, hold, relax, rest, inhale, exhale, active, pause
+ * ExerciseGuide: Shows inline SVG illustrations during training.
+ * NO CDN dependencies — all illustrations are embedded in the app.
  */
 import { motion, AnimatePresence } from "framer-motion";
-
-// CDN image URLs (verified working)
-const CDN = {
-  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-2rjZJnhqPRFdFkPrjqTvPT.png",
-  hold: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold-gTUQxHVBrqcN7xtABPFhAi.png",
-  relax: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax-j8BUhVYsGNKNNwvFkRzLFi.png",
-  breathing: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-kZjCuAjTpXp3pJALVjJVmh.png",
-  findMuscle: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-gvUxFYCLjWKPtEE5pVEbSn.png",
-  quickSqueeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-4aCVbLMRKuT2xGBwGjfCjp.png",
-  endurance: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-bBhXLN2XFCqFnCcqN2JMQH.png",
-  staircase: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-dxkfJqGkGXJjZXDqJJcXVP.png",
-  posture: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-5JHxwNKDdKSJJBfqmqwHKi.png",
-  positions: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide-2ypyaLRQzSCNJcVpKBRzuX.png",
-  meditation: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/meditation-guide-AaWGbPxF5C9qWJNrHXAvQU.webp",
-};
-
-// Step type to image mapping — covers ALL step types
-const STEP_IMAGES: Record<string, string> = {
-  squeeze: CDN.squeeze,
-  hold: CDN.hold,
-  relax: CDN.relax,
-  rest: CDN.breathing,
-  inhale: CDN.breathing,
-  exhale: CDN.meditation,
-  active: CDN.posture,
-  pause: CDN.relax,
-};
-
-// Program-specific illustrations for gallery
-export const PROGRAM_IMAGES: Record<string, string> = {
-  "find-muscle": CDN.findMuscle,
-  "quick-squeeze": CDN.quickSqueeze,
-  "endurance-hold": CDN.endurance,
-  staircase: CDN.staircase,
-  "posture-correct": CDN.posture,
-  "positions-guide": CDN.positions,
-  breathing: CDN.breathing,
-  meditation: CDN.meditation,
-};
+import {
+  getExerciseIllustration,
+  SqueezeIllustration,
+  EnduranceIllustration,
+  QuickSqueezeIllustration,
+  BreathingIllustration,
+  PostureIllustration,
+  FindMuscleIllustration,
+} from "./Illustrations";
 
 type StepType = "squeeze" | "hold" | "relax" | "rest" | "inhale" | "exhale" | "active" | "pause";
 
@@ -122,7 +92,6 @@ export default function ExerciseGuide({
   animate = true,
   customInstruction,
 }: TrainingGuideProps) {
-  const imgSrc = STEP_IMAGES[stepType] || STEP_IMAGES.rest;
   const label = LABELS[stepType] || "";
   const instructions = customInstruction
     ? [customInstruction]
@@ -145,50 +114,44 @@ export default function ExerciseGuide({
           transition={{ duration: 0.4, ease: "easeInOut" }}
           className="w-full"
         >
-          {/* Large Image Container */}
+          {/* Large Illustration Container */}
           <div
-            className="relative w-full aspect-[4/3] max-h-[260px] rounded-2xl overflow-hidden mx-auto"
+            className="relative w-full flex items-center justify-center rounded-2xl overflow-hidden mx-auto py-4"
             style={{
+              minHeight: "220px",
+              background: isActive
+                ? "linear-gradient(135deg, oklch(0.12 0.04 195 / 0.8), oklch(0.08 0.02 240 / 0.9))"
+                : "linear-gradient(135deg, oklch(0.10 0.02 260 / 0.6), oklch(0.08 0.015 240 / 0.8))",
               boxShadow: isActive
-                ? "0 0 40px oklch(0.72 0.15 195 / 0.3), 0 8px 32px oklch(0 0 0 / 0.4)"
-                : "0 0 20px oklch(0.45 0.06 220 / 0.15), 0 8px 32px oklch(0 0 0 / 0.3)",
+                ? "0 0 40px oklch(0.72 0.15 195 / 0.2), 0 8px 32px oklch(0 0 0 / 0.4)"
+                : "0 0 20px oklch(0.45 0.06 220 / 0.1), 0 8px 32px oklch(0 0 0 / 0.3)",
               border: isActive
-                ? "2px solid oklch(0.72 0.15 195 / 0.3)"
+                ? "2px solid oklch(0.72 0.15 195 / 0.25)"
                 : "2px solid oklch(0.22 0.03 240 / 0.3)",
             }}
           >
-            <img
-              src={imgSrc}
-              alt={label}
-              className="w-full h-full object-cover"
-              loading="eager"
-            />
-
-            {/* Gradient overlay */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, oklch(0.06 0.025 240 / 0.85) 0%, oklch(0.06 0.025 240 / 0.3) 40%, transparent 60%)",
-              }}
-            />
+            {/* Inline SVG Illustration */}
+            <div className="relative z-10">
+              {getExerciseIllustration(stepType, 180)}
+            </div>
 
             {/* Label badge */}
-            <div className="absolute top-3 left-3">
+            <div className="absolute top-3 left-3 z-20">
               <div
                 className="px-3 py-1.5 rounded-lg backdrop-blur-md"
                 style={{
                   background: isActive
-                    ? "oklch(0.72 0.15 195 / 0.2)"
-                    : "oklch(0.45 0.06 220 / 0.15)",
+                    ? "oklch(0.72 0.15 195 / 0.15)"
+                    : "oklch(0.45 0.06 220 / 0.1)",
                   border: isActive
-                    ? "1px solid oklch(0.72 0.15 195 / 0.3)"
-                    : "1px solid oklch(0.45 0.06 220 / 0.2)",
+                    ? "1px solid oklch(0.72 0.15 195 / 0.25)"
+                    : "1px solid oklch(0.45 0.06 220 / 0.15)",
                 }}
               >
                 <p
-                  className="text-[11px] font-bold font-display tracking-[0.2em]"
+                  className="text-[11px] font-bold tracking-[0.2em]"
                   style={{
+                    fontFamily: "'Outfit', system-ui",
                     color: isActive
                       ? "oklch(0.85 0.12 195)"
                       : "oklch(0.7 0.04 220)",
@@ -200,7 +163,7 @@ export default function ExerciseGuide({
             </div>
 
             {/* Breathing cue */}
-            <div className="absolute bottom-3 left-3 right-3">
+            <div className="absolute bottom-3 left-3 right-3 z-20">
               <motion.div
                 animate={{ opacity: [0.6, 1, 0.6] }}
                 transition={{ duration: 3, repeat: Infinity }}
@@ -236,13 +199,13 @@ export default function ExerciseGuide({
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                 style={{
                   background:
-                    "radial-gradient(circle at center, oklch(0.72 0.15 195 / 0.3), transparent 70%)",
+                    "radial-gradient(circle at center, oklch(0.72 0.15 195 / 0.2), transparent 70%)",
                 }}
               />
             )}
           </div>
 
-          {/* Text Instructions Below Image */}
+          {/* Text Instructions Below */}
           <div className="mt-3 px-1">
             <div className="space-y-1.5">
               {instructions.map((instruction, i) => (
@@ -282,7 +245,7 @@ export default function ExerciseGuide({
 }
 
 /**
- * Full infographic gallery showing all exercise techniques
+ * Full infographic gallery showing all exercise techniques — using inline SVGs
  */
 export function ExerciseInfographicGallery() {
   const techniques = [
@@ -290,37 +253,37 @@ export function ExerciseInfographicGallery() {
       id: "find-muscle",
       title: "Xác định cơ sàn chậu",
       description: "Bước đầu tiên: tìm đúng nhóm cơ. Thử dừng dòng nước khi đi tiểu — đó chính là cơ sàn chậu.",
-      image: CDN.findMuscle,
+      illustration: <FindMuscleIllustration size={120} />,
     },
     {
       id: "basic-squeeze",
       title: "Siết cơ bản",
       description: "Siết cơ sàn chậu hướng lên trên trong 3-5 giây. Giữ bụng, đùi, mông thả lỏng hoàn toàn.",
-      image: CDN.squeeze,
+      illustration: <SqueezeIllustration size={120} />,
     },
     {
       id: "endurance-hold",
       title: "Giữ bền",
       description: "Siết và giữ nguyên lực trong 5-15 giây. Hít thở đều, không nín thở.",
-      image: CDN.endurance,
+      illustration: <EnduranceIllustration size={120} />,
     },
     {
       id: "quick-squeeze",
       title: "Siết nhanh",
       description: "Siết-thả nhanh liên tục trong 2 giây mỗi lần. Rèn luyện phản xạ và tốc độ co cơ.",
-      image: CDN.quickSqueeze,
+      illustration: <QuickSqueezeIllustration size={120} />,
     },
     {
       id: "breathing",
       title: "Phối hợp hô hấp",
       description: "Thở ra khi siết, hít vào khi thả. Phối hợp nhịp thở giúp tăng hiệu quả bài tập lên 40%.",
-      image: CDN.breathing,
+      illustration: <BreathingIllustration size={120} />,
     },
     {
       id: "posture",
       title: "Tư thế đúng",
       description: "Ngồi thẳng lưng, hai chân đặt phẳng trên sàn. Không khom lưng khi tập.",
-      image: CDN.posture,
+      illustration: <PostureIllustration size={120} />,
     },
   ];
 
@@ -338,32 +301,22 @@ export function ExerciseInfographicGallery() {
             border: "1px solid oklch(0.22 0.03 240 / 0.6)",
           }}
         >
-          <div className="aspect-[16/9] relative overflow-hidden">
-            <img
-              src={tech.image}
-              alt={tech.title}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background: "linear-gradient(to top, oklch(0.10 0.025 240 / 0.9) 0%, transparent 50%)",
-              }}
-            />
-            <div className="absolute bottom-3 left-3">
+          <div className="flex items-center p-4 gap-4">
+            {/* Inline SVG illustration */}
+            <div className="flex-shrink-0">
+              {tech.illustration}
+            </div>
+            <div className="flex-1 min-w-0">
               <h3
-                className="text-sm font-bold font-display"
-                style={{ color: "oklch(0.92 0.01 240)" }}
+                className="text-sm font-bold mb-1"
+                style={{ color: "oklch(0.92 0.01 240)", fontFamily: "'Outfit', system-ui" }}
               >
                 {tech.title}
               </h3>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {tech.description}
+              </p>
             </div>
-          </div>
-          <div className="p-3">
-            <p className="text-[12px] leading-relaxed text-muted-foreground">
-              {tech.description}
-            </p>
           </div>
         </motion.div>
       ))}

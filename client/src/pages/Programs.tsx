@@ -1,7 +1,7 @@
 /**
  * DESIGN: Deep Current — Men's Health Platform
  * Programs page: 3 category tabs (Kegel, Thiền thở, Thể lực)
- * Each category shows its programs with depth visualization.
+ * ALL ILLUSTRATIONS ARE INLINE SVG — NO CDN DEPENDENCIES
  */
 import { useLocation, useSearch } from "wouter";
 import { useState, useEffect } from "react";
@@ -9,33 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Lock, ChevronRight, Dumbbell, Brain, Waves, ExternalLink } from "lucide-react";
 import { useExercise, type TrainingCategory } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
-
-const CDN = {
-  findMuscle: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-gvUxFYCLjWKPtEE5pVEbSn.png",
-  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-2rjZJnhqPRFdFkPrjqTvPT.png",
-  endurance: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-bBhXLN2XFCqFnCcqN2JMQH.png",
-  staircase: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-dxkfJqGkGXJjZXDqJJcXVP.png",
-  quickSqueeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-4aCVbLMRKuT2xGBwGjfCjp.png",
-  posture: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-5JHxwNKDdKSJJBfqmqwHKi.png",
-  meditation: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/meditation-guide-AaWGbPxF5C9qWJNrHXAvQU.webp",
-  breathing: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-kZjCuAjTpXp3pJALVjJVmh.png",
-  positions: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide-2ypyaLRQzSCNJcVpKBRzuX.png",
-};
-
-const PROGRAM_THUMBS: Record<string, string> = {
-  surface: CDN.findMuscle,
-  shallow: CDN.squeeze,
-  twilight: CDN.endurance,
-  midnight: CDN.staircase,
-  abyssal: CDN.quickSqueeze,
-  hadal: CDN.posture,
-  "calm-breath": CDN.breathing,
-  "box-breathing": CDN.meditation,
-  "power-breath": CDN.breathing,
-  "pelvic-bridge": CDN.posture,
-  "deep-squat": CDN.positions,
-  "plank-kegel": CDN.staircase,
-};
+import { getProgramIllustration } from "@/components/Illustrations";
 
 const TABS: { id: TrainingCategory; label: string; icon: React.ReactNode; color: string }[] = [
   { id: "kegel", label: "Kegel", icon: <Waves className="w-3.5 h-3.5" />, color: "oklch(0.72 0.15 195)" },
@@ -48,7 +22,6 @@ export default function Programs() {
   const searchString = useSearch();
   const { kegelPrograms, meditationPrograms, bodyweightPrograms, isLevelUnlocked, progress } = useExercise();
 
-  // Parse tab from URL query
   const params = new URLSearchParams(searchString);
   const initialTab = (params.get("tab") as TrainingCategory) || "kegel";
   const [activeTab, setActiveTab] = useState<TrainingCategory>(initialTab);
@@ -213,9 +186,10 @@ export default function Programs() {
                             </div>
 
                             <div className="flex-shrink-0 ml-3 flex items-center gap-2">
-                              {unlocked && PROGRAM_THUMBS[program.id] && (
-                                <div className="w-12 h-12 rounded-lg overflow-hidden" style={{ border: "1px solid oklch(0.22 0.03 240 / 0.3)" }}>
-                                  <img src={PROGRAM_THUMBS[program.id]} alt={program.nameVi} className="w-full h-full object-cover" loading="lazy" />
+                              {/* Inline SVG illustration instead of CDN image */}
+                              {unlocked && (
+                                <div className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center" style={{ background: "oklch(0.10 0.02 240)", border: "1px solid oklch(0.22 0.03 240 / 0.3)" }}>
+                                  {getProgramIllustration(program.id, 40)}
                                 </div>
                               )}
                               {unlocked ? (

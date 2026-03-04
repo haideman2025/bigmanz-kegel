@@ -2,6 +2,7 @@
  * DESIGN: Deep Current — Men's Health Platform
  * Home page: 3 pillars (THÂN-TÂM-TRÍ), mission statement,
  * personalized coach, BIG MANZ product integration.
+ * ALL ILLUSTRATIONS ARE INLINE SVG — NO CDN DEPENDENCIES
  */
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -22,11 +23,12 @@ import { useExercise } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
 import BubbleParticles from "@/components/BubbleParticles";
 import { hasCompletedAssessment, loadAssessment } from "./Assessment";
-
-const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-mens-health-7A7smuHsvGdhZCr5iypRLc.webp";
-const PILLAR_BODY = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-body-8CjvTbEpXJJSzJuff2PUye.webp";
-const PILLAR_MIND = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-mind-4LqXY8pS63NhF3paWDBNHs.webp";
-const PILLAR_KNOWLEDGE = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-knowledge-YwXDcRBsMsgr8rKejaF2M5.webp";
+import {
+  HeroIllustration,
+  PillarBodyIcon,
+  PillarMindIcon,
+  PillarKnowledgeIcon,
+} from "@/components/Illustrations";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -67,12 +69,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
-      {/* Hero Section */}
+      {/* Hero Section — SVG background instead of CDN image */}
       <div className="relative h-[44vh] min-h-[280px] overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${HERO_BG})` }}
-        />
+        <div className="absolute inset-0">
+          <HeroIllustration className="w-full h-full" />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.10_0.02_240/0.3)] via-transparent to-background" />
         <BubbleParticles count={8} intensity={0.4} />
 
@@ -244,7 +245,7 @@ export default function Home() {
           <div className="space-y-2.5">
             {/* THÂN — Physical */}
             <PillarCard
-              image={PILLAR_BODY}
+              svgIcon={<PillarBodyIcon size={40} />}
               icon={<Dumbbell className="w-4 h-4" />}
               title="THÂN"
               subtitle="Sức khỏe thể chất"
@@ -256,7 +257,7 @@ export default function Home() {
 
             {/* TÂM — Mental */}
             <PillarCard
-              image={PILLAR_MIND}
+              svgIcon={<PillarMindIcon size={40} />}
               icon={<Brain className="w-4 h-4" />}
               title="TÂM"
               subtitle="Sức khỏe tinh thần"
@@ -268,7 +269,7 @@ export default function Home() {
 
             {/* TRÍ — Knowledge */}
             <PillarCard
-              image={PILLAR_KNOWLEDGE}
+              svgIcon={<PillarKnowledgeIcon size={40} />}
               icon={<BookOpen className="w-4 h-4" />}
               title="TRÍ"
               subtitle="Kiến thức & Dinh dưỡng"
@@ -393,7 +394,7 @@ export default function Home() {
 }
 
 function PillarCard({
-  image,
+  svgIcon,
   icon,
   title,
   subtitle,
@@ -402,7 +403,7 @@ function PillarCard({
   onClick,
   tag,
 }: {
-  image: string;
+  svgIcon: React.ReactNode;
   icon: React.ReactNode;
   title: string;
   subtitle: string;
@@ -420,10 +421,10 @@ function PillarCard({
         className="relative overflow-hidden rounded-2xl h-[100px]"
         style={{ border: `1px solid ${color}20` }}
       >
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-30"
-          style={{ backgroundImage: `url(${image})` }}
-        />
+        {/* SVG background illustration instead of CDN image */}
+        <div className="absolute right-0 top-0 bottom-0 w-[120px] opacity-20 flex items-center justify-end pr-2">
+          {svgIcon}
+        </div>
         <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/50" />
         <div className="relative p-3.5 flex items-center gap-3 h-full">
           <div
