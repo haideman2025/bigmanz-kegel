@@ -1,8 +1,7 @@
 /**
  * DESIGN: Deep Current — Ocean Depth Aesthetic
- * ExerciseGuide: Shows medical-style infographic illustrations during training.
- * Maps each exercise step type to a relevant anatomical illustration.
- * Provides detailed on-screen text instructions for each step.
+ * ExerciseGuide: Shows LARGE medical-style infographic illustrations during training.
+ * Full-width images with clear text instructions overlay.
  */
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -44,156 +43,203 @@ const LABELS: Record<string, string> = {
 };
 
 // Detailed on-screen instructions for each step type
-const INSTRUCTIONS: Record<string, string> = {
-  squeeze: "Siết cơ sàn chậu hướng lên trên — giữ bụng, đùi, mông thả lỏng",
-  hold: "Duy trì lực siết ổn định — hít thở đều, không nín thở",
-  relax: "Thả lỏng hoàn toàn — cảm nhận cơ giãn ra từ từ",
-  rest: "Hít thở sâu, chuẩn bị cho lần lặp tiếp theo",
+const INSTRUCTIONS: Record<string, string[]> = {
+  squeeze: [
+    "Siết cơ sàn chậu hướng lên trên",
+    "Giữ bụng, đùi, mông thả lỏng hoàn toàn",
+    "Tưởng tượng đang nâng vùng đáy chậu lên",
+  ],
+  hold: [
+    "Duy trì lực siết ổn định",
+    "Hít thở đều, không nín thở",
+    "Giữ nguyên cường độ, đừng để cơ chùng",
+  ],
+  relax: [
+    "Thả lỏng hoàn toàn cơ sàn chậu",
+    "Cảm nhận cơ giãn ra từ từ",
+    "Hít vào nhẹ nhàng, thư giãn toàn thân",
+  ],
+  rest: [
+    "Hít thở sâu, chuẩn bị cho lần tiếp",
+    "Thả lỏng toàn bộ cơ thể",
+    "Tập trung vào nhịp thở đều đặn",
+  ],
 };
 
 // Breathing cues
 const BREATHING: Record<string, string> = {
-  squeeze: "Thở ra khi siết",
-  hold: "Thở đều, nhẹ nhàng",
-  relax: "Hít vào khi thả",
-  rest: "Hít sâu... thở ra...",
+  squeeze: "↗ Thở ra khi siết",
+  hold: "↔ Thở đều, nhẹ nhàng",
+  relax: "↙ Hít vào khi thả",
+  rest: "○ Hít sâu... thở ra...",
 };
 
-interface ExerciseGuideProps {
+interface TrainingGuideProps {
   stepType: "squeeze" | "hold" | "relax" | "rest";
-  size?: "sm" | "md" | "lg";
-  showLabel?: boolean;
-  showInstruction?: boolean;
-  showBreathing?: boolean;
   animate?: boolean;
 }
 
+/**
+ * LARGE training guide — shows full-width image + text instructions
+ * This is the main component shown during active training
+ */
 export default function ExerciseGuide({
   stepType,
-  size = "md",
-  showLabel = true,
-  showInstruction = true,
-  showBreathing = false,
   animate = true,
-}: ExerciseGuideProps) {
+}: TrainingGuideProps) {
   const imgSrc = STEP_IMAGES[stepType] || STEP_IMAGES.rest;
   const label = LABELS[stepType] || "";
-  const instruction = INSTRUCTIONS[stepType] || "";
+  const instructions = INSTRUCTIONS[stepType] || [];
   const breathing = BREATHING[stepType] || "";
-
-  const sizeClasses = {
-    sm: "w-20 h-20",
-    md: "w-28 h-28",
-    lg: "w-40 h-40",
-  };
-
   const isActive = stepType === "squeeze" || stepType === "hold";
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="w-full">
       <AnimatePresence mode="wait">
         <motion.div
           key={stepType}
-          initial={animate ? { opacity: 0, scale: 0.85 } : false}
-          animate={{
-            opacity: 1,
-            scale: isActive ? 1.05 : 1,
-          }}
-          exit={animate ? { opacity: 0, scale: 0.85 } : undefined}
+          initial={animate ? { opacity: 0, scale: 0.95 } : false}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={animate ? { opacity: 0, scale: 0.95 } : undefined}
           transition={{ duration: 0.4, ease: "easeInOut" }}
-          className={`${sizeClasses[size]} rounded-2xl overflow-hidden relative`}
-          style={{
-            boxShadow: isActive
-              ? "0 0 30px oklch(0.72 0.15 195 / 0.35), 0 0 60px oklch(0.72 0.15 195 / 0.12)"
-              : "0 0 15px oklch(0.45 0.06 220 / 0.15)",
-            border: isActive
-              ? "1.5px solid oklch(0.72 0.15 195 / 0.35)"
-              : "1.5px solid oklch(0.22 0.03 240 / 0.4)",
-          }}
+          className="w-full"
         >
-          <img
-            src={imgSrc}
-            alt={label}
-            className="w-full h-full object-cover"
-            loading="eager"
-          />
-          {/* Glow overlay for active states */}
-          {isActive && animate && (
-            <motion.div
-              className="absolute inset-0"
-              animate={{ opacity: [0, 0.2, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              style={{
-                background:
-                  "radial-gradient(circle, oklch(0.72 0.15 195 / 0.25), transparent 70%)",
-              }}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
-
-      {showLabel && (
-        <motion.p
-          key={`label-${stepType}`}
-          initial={animate ? { opacity: 0, y: 5 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-[10px] font-bold font-display tracking-[0.15em] uppercase"
-          style={{
-            color: isActive
-              ? "oklch(0.72 0.15 195)"
-              : "oklch(0.50 0.04 220)",
-          }}
-        >
-          {label}
-        </motion.p>
-      )}
-
-      {showInstruction && (
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={`inst-${stepType}`}
-            initial={animate ? { opacity: 0, y: 3 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            exit={animate ? { opacity: 0, y: -3 } : undefined}
-            transition={{ duration: 0.3 }}
-            className="text-[11px] text-center max-w-[220px] leading-relaxed"
+          {/* Large Image Container */}
+          <div
+            className="relative w-full aspect-[4/3] max-h-[240px] rounded-2xl overflow-hidden mx-auto"
             style={{
-              color: isActive
-                ? "oklch(0.80 0.06 195)"
-                : "oklch(0.55 0.03 240)",
+              boxShadow: isActive
+                ? "0 0 40px oklch(0.72 0.15 195 / 0.3), 0 8px 32px oklch(0 0 0 / 0.4)"
+                : "0 0 20px oklch(0.45 0.06 220 / 0.15), 0 8px 32px oklch(0 0 0 / 0.3)",
+              border: isActive
+                ? "2px solid oklch(0.72 0.15 195 / 0.3)"
+                : "2px solid oklch(0.22 0.03 240 / 0.3)",
             }}
           >
-            {instruction}
-          </motion.p>
-        </AnimatePresence>
-      )}
-
-      {showBreathing && (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`breath-${stepType}`}
-            initial={animate ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            exit={animate ? { opacity: 0 } : undefined}
-            className="flex items-center gap-1.5 mt-1"
-          >
-            <motion.div
-              animate={{
-                scale: stepType === "squeeze" || stepType === "relax" ? [1, 1.3, 1] : [1, 1.1, 1],
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="w-2 h-2 rounded-full"
-              style={{ background: "oklch(0.72 0.15 195 / 0.5)" }}
+            <img
+              src={imgSrc}
+              alt={label}
+              className="w-full h-full object-cover"
+              loading="eager"
             />
-            <p
-              className="text-[10px] italic"
-              style={{ color: "oklch(0.60 0.06 195)" }}
-            >
-              {breathing}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      )}
+
+            {/* Gradient overlay for text readability */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to top, oklch(0.06 0.025 240 / 0.85) 0%, oklch(0.06 0.025 240 / 0.3) 40%, transparent 60%)",
+              }}
+            />
+
+            {/* Label badge on image */}
+            <div className="absolute top-3 left-3">
+              <div
+                className="px-3 py-1.5 rounded-lg backdrop-blur-md"
+                style={{
+                  background: isActive
+                    ? "oklch(0.72 0.15 195 / 0.2)"
+                    : "oklch(0.45 0.06 220 / 0.15)",
+                  border: isActive
+                    ? "1px solid oklch(0.72 0.15 195 / 0.3)"
+                    : "1px solid oklch(0.45 0.06 220 / 0.2)",
+                }}
+              >
+                <p
+                  className="text-[11px] font-bold font-display tracking-[0.2em]"
+                  style={{
+                    color: isActive
+                      ? "oklch(0.85 0.12 195)"
+                      : "oklch(0.7 0.04 220)",
+                  }}
+                >
+                  {label}
+                </p>
+              </div>
+            </div>
+
+            {/* Breathing cue on image */}
+            <div className="absolute bottom-3 left-3 right-3">
+              <motion.div
+                animate={{ opacity: [0.6, 1, 0.6] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="flex items-center gap-2"
+              >
+                <motion.div
+                  animate={{
+                    scale:
+                      stepType === "squeeze"
+                        ? [1, 0.6, 1]
+                        : stepType === "relax"
+                        ? [0.6, 1, 0.6]
+                        : [0.8, 1, 0.8],
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  style={{ background: "oklch(0.72 0.15 195 / 0.7)" }}
+                />
+                <p
+                  className="text-[12px] font-medium"
+                  style={{ color: "oklch(0.85 0.08 195)" }}
+                >
+                  {breathing}
+                </p>
+              </motion.div>
+            </div>
+
+            {/* Glow pulse for active states */}
+            {isActive && animate && (
+              <motion.div
+                className="absolute inset-0 pointer-events-none"
+                animate={{ opacity: [0, 0.15, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                style={{
+                  background:
+                    "radial-gradient(circle at center, oklch(0.72 0.15 195 / 0.3), transparent 70%)",
+                }}
+              />
+            )}
+          </div>
+
+          {/* Text Instructions Below Image */}
+          <div className="mt-3 px-1">
+            <div className="space-y-1.5">
+              {instructions.map((instruction, i) => (
+                <motion.div
+                  key={`${stepType}-${i}`}
+                  initial={animate ? { opacity: 0, x: -8 } : false}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: i * 0.1 }}
+                  className="flex items-start gap-2"
+                >
+                  <div
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5"
+                    style={{
+                      background: isActive
+                        ? "oklch(0.72 0.15 195 / 0.6)"
+                        : "oklch(0.45 0.06 220 / 0.4)",
+                    }}
+                  />
+                  <p
+                    className="text-[12px] leading-relaxed"
+                    style={{
+                      color: isActive
+                        ? "oklch(0.80 0.06 195)"
+                        : "oklch(0.55 0.03 240)",
+                    }}
+                  >
+                    {instruction}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -206,37 +252,43 @@ export function ExerciseInfographicGallery() {
     {
       id: "find-muscle",
       title: "Xác định cơ sàn chậu",
-      description: "Bước đầu tiên: tìm đúng nhóm cơ. Thử dừng dòng nước khi đi tiểu — đó chính là cơ sàn chậu.",
+      description:
+        "Bước đầu tiên: tìm đúng nhóm cơ. Thử dừng dòng nước khi đi tiểu — đó chính là cơ sàn chậu.",
       image: PROGRAM_IMAGES["find-muscle"],
     },
     {
       id: "basic-squeeze",
       title: "Siết cơ bản",
-      description: "Siết cơ sàn chậu hướng lên trên trong 3-5 giây. Giữ bụng, đùi, mông thả lỏng hoàn toàn.",
+      description:
+        "Siết cơ sàn chậu hướng lên trên trong 3-5 giây. Giữ bụng, đùi, mông thả lỏng hoàn toàn.",
       image: STEP_IMAGES.squeeze,
     },
     {
       id: "endurance-hold",
       title: "Giữ bền",
-      description: "Siết và giữ nguyên lực trong 5-15 giây. Hít thở đều, không nín thở. Đây là bài tập xây dựng sức bền.",
+      description:
+        "Siết và giữ nguyên lực trong 5-15 giây. Hít thở đều, không nín thở. Đây là bài tập xây dựng sức bền.",
       image: PROGRAM_IMAGES["endurance-hold"],
     },
     {
       id: "quick-squeeze",
       title: "Siết nhanh",
-      description: "Siết-thả nhanh liên tục trong 2 giây mỗi lần. Rèn luyện phản xạ và tốc độ co cơ.",
+      description:
+        "Siết-thả nhanh liên tục trong 2 giây mỗi lần. Rèn luyện phản xạ và tốc độ co cơ.",
       image: PROGRAM_IMAGES["quick-squeeze"],
     },
     {
       id: "staircase",
       title: "Bậc thang",
-      description: "Tăng dần cường độ siết qua 3 mức: nhẹ → vừa → mạnh. Giữ ở mức mạnh nhất rồi thả từ từ.",
+      description:
+        "Tăng dần cường độ siết qua 3 mức: nhẹ → vừa → mạnh. Giữ ở mức mạnh nhất rồi thả từ từ.",
       image: PROGRAM_IMAGES.staircase,
     },
     {
       id: "breathing",
       title: "Phối hợp hô hấp",
-      description: "Thở ra khi siết, hít vào khi thả. Phối hợp nhịp thở giúp tăng hiệu quả bài tập lên 40%.",
+      description:
+        "Thở ra khi siết, hít vào khi thả. Phối hợp nhịp thở giúp tăng hiệu quả bài tập lên 40%.",
       image: PROGRAM_IMAGES.breathing,
     },
   ];
@@ -245,13 +297,15 @@ export function ExerciseInfographicGallery() {
     {
       id: "posture",
       title: "Tư thế đúng vs sai",
-      description: "Ngồi thẳng lưng, hai chân đặt phẳng trên sàn. Không khom lưng hoặc bắt chéo chân khi tập.",
+      description:
+        "Ngồi thẳng lưng, hai chân đặt phẳng trên sàn. Không khom lưng hoặc bắt chéo chân khi tập.",
       image: PROGRAM_IMAGES["posture-correct"],
     },
     {
       id: "positions",
       title: "Các tư thế tập luyện",
-      description: "Bạn có thể tập Kegel ở 3 tư thế: nằm ngửa (dễ nhất), ngồi ghế, và đứng (khó nhất).",
+      description:
+        "Bạn có thể tập Kegel ở 3 tư thế: nằm ngửa (dễ nhất), ngồi ghế, và đứng (khó nhất).",
       image: PROGRAM_IMAGES["positions-guide"],
     },
   ];
@@ -276,18 +330,14 @@ export function ExerciseInfographicGallery() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.06 }}
-              className="rounded-xl overflow-hidden flex gap-3"
+              className="rounded-xl overflow-hidden"
               style={{
                 background: "oklch(0.13 0.025 240)",
                 border: "1px solid oklch(0.22 0.03 240 / 0.5)",
               }}
             >
-              <div
-                className="w-24 h-24 flex-shrink-0 overflow-hidden"
-                style={{
-                  borderRight: "1px solid oklch(0.22 0.03 240 / 0.3)",
-                }}
-              >
+              {/* Large image on top */}
+              <div className="w-full h-44 overflow-hidden">
                 <img
                   src={tech.image}
                   alt={tech.title}
@@ -295,11 +345,11 @@ export function ExerciseInfographicGallery() {
                   loading="lazy"
                 />
               </div>
-              <div className="py-3 pr-3 flex flex-col justify-center">
-                <p className="text-foreground text-[13px] font-semibold font-display leading-tight">
+              <div className="p-3.5">
+                <p className="text-foreground text-[14px] font-semibold font-display leading-tight">
                   {tech.title}
                 </p>
-                <p className="text-muted-foreground text-[11px] leading-relaxed mt-1">
+                <p className="text-muted-foreground text-[12px] leading-relaxed mt-1.5">
                   {tech.description}
                 </p>
               </div>
@@ -332,7 +382,7 @@ export function ExerciseInfographicGallery() {
                 border: "1px solid oklch(0.22 0.03 240 / 0.5)",
               }}
             >
-              <div className="h-44 overflow-hidden">
+              <div className="h-48 overflow-hidden">
                 <img
                   src={guide.image}
                   alt={guide.title}
@@ -341,10 +391,10 @@ export function ExerciseInfographicGallery() {
                 />
               </div>
               <div className="p-3.5">
-                <p className="text-foreground text-[13px] font-semibold font-display">
+                <p className="text-foreground text-[14px] font-semibold font-display">
                   {guide.title}
                 </p>
-                <p className="text-muted-foreground text-[11px] leading-relaxed mt-1">
+                <p className="text-muted-foreground text-[12px] leading-relaxed mt-1.5">
                   {guide.description}
                 </p>
               </div>

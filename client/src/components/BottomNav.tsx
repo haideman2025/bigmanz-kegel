@@ -16,8 +16,8 @@ const navItems = [
 export default function BottomNav() {
   const [location] = useLocation();
 
-  // Hide nav during training
-  if (location.startsWith("/training")) return null;
+  // Hide nav during training and assessment
+  if (location.startsWith("/training") || location.startsWith("/assessment")) return null;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[480px]">

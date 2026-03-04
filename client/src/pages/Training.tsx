@@ -1,11 +1,11 @@
 /**
  * DESIGN: Deep Current — Ocean Depth Aesthetic
  * Training page: immersive full-screen exercise timer with:
- * - Infographic illustrations that change per step
- * - On-screen text instructions guiding each movement
+ * - LARGE infographic illustrations that change per step
+ * - Clear on-screen text instructions guiding each movement
  * - Background ambient music with controls
  * - Breathing cues and vibration feedback
- * - Ripple animations on squeeze, depth gradient shifts
+ * - Compact timer + progress indicators
  */
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, useParams } from "wouter";
@@ -253,18 +253,18 @@ function TrainingSession({
           state === "complete" ? "oklch(0.10 0.02 240)" : bgDepth,
       }}
     >
-      {/* Ripple effects during squeeze */}
+      {/* Subtle ripple effects during squeeze */}
       {state === "active" && isSqueezing && (
         <>
-          {[0, 0.6, 1.2].map((delay) => (
+          {[0, 0.8, 1.6].map((delay) => (
             <motion.div
               key={`ripple-${delay}-${currentRep}`}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-              style={{ borderColor: "oklch(0.72 0.15 195 / 0.12)" }}
-              initial={{ width: 80, height: 80, opacity: 0.4 }}
-              animate={{ width: 500, height: 500, opacity: 0 }}
+              className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+              style={{ borderColor: "oklch(0.72 0.15 195 / 0.08)" }}
+              initial={{ width: 60, height: 60, opacity: 0.3 }}
+              animate={{ width: 400, height: 400, opacity: 0 }}
               transition={{
-                duration: 2.5,
+                duration: 3,
                 delay,
                 repeat: Infinity,
                 ease: "easeOut",
@@ -275,37 +275,37 @@ function TrainingSession({
       )}
 
       {/* Top bar */}
-      <div className="relative z-20 flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+      <div className="relative z-20 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-1">
         <button
           onClick={handleExit}
-          className="w-10 h-10 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
+          className="w-9 h-9 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
         >
-          <ArrowLeft className="w-5 h-5 text-foreground" />
+          <ArrowLeft className="w-4 h-4 text-foreground" />
         </button>
         <div className="text-center">
-          <p className="text-[11px] text-muted-foreground font-display tracking-wider uppercase">
+          <p className="text-[10px] text-muted-foreground font-display tracking-wider uppercase">
             {program.depthLabel}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <button
             onClick={audio.toggleMusic}
-            className="w-10 h-10 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
+            className="w-9 h-9 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
           >
             {audio.musicEnabled ? (
-              <Music className="w-4 h-4 text-[oklch(0.72_0.15_195)]" />
+              <Music className="w-3.5 h-3.5 text-[oklch(0.72_0.15_195)]" />
             ) : (
-              <Music2 className="w-4 h-4 text-muted-foreground" />
+              <Music2 className="w-3.5 h-3.5 text-muted-foreground" />
             )}
           </button>
           <button
             onClick={() => setVibrationEnabled(!vibrationEnabled)}
-            className="w-10 h-10 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
+            className="w-9 h-9 rounded-full bg-[oklch(0.14_0.025_240/0.5)] backdrop-blur-sm flex items-center justify-center"
           >
             {vibrationEnabled ? (
-              <Volume2 className="w-4 h-4 text-foreground" />
+              <Volume2 className="w-3.5 h-3.5 text-foreground" />
             ) : (
-              <VolumeX className="w-4 h-4 text-muted-foreground" />
+              <VolumeX className="w-3.5 h-3.5 text-muted-foreground" />
             )}
           </button>
         </div>
@@ -323,7 +323,7 @@ function TrainingSession({
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 1.5, opacity: 0 }}
-              className="text-8xl font-bold font-display"
+              className="text-8xl font-extrabold font-number"
               style={{
                 color: "oklch(0.72 0.15 195)",
                 textShadow:
@@ -344,56 +344,72 @@ function TrainingSession({
 
       {/* Main Exercise View */}
       {(state === "active" || state === "paused") && (
-        <div
-          className="relative z-10 flex flex-col items-center justify-center px-4"
-          style={{ minHeight: "calc(100vh - 80px)" }}
-        >
-          {/* Rep counter */}
-          <p className="text-muted-foreground text-xs font-number tracking-wider mb-3">
-            LẦN LẶP {currentRep + 1} / {program.reps}
-          </p>
+        <div className="relative z-10 flex flex-col items-center px-4 pt-2">
+          {/* Rep counter + Step label */}
+          <div className="flex items-center justify-between w-full mb-3">
+            <p className="text-muted-foreground text-[10px] font-number tracking-wider">
+              LẦN {currentRep + 1} / {program.reps}
+            </p>
+            <div className="flex items-center gap-1.5">
+              {program.steps.map((step, i) => (
+                <div
+                  key={i}
+                  className="rounded-full transition-all duration-500"
+                  style={{
+                    width: i === currentStepIndex ? "20px" : "6px",
+                    height: "6px",
+                    backgroundColor:
+                      i === currentStepIndex
+                        ? "oklch(0.72 0.15 195)"
+                        : i < currentStepIndex
+                        ? "oklch(0.72 0.15 195 / 0.3)"
+                        : "oklch(0.20 0.03 240)",
+                    boxShadow:
+                      i === currentStepIndex
+                        ? "0 0 6px oklch(0.72 0.15 195 / 0.5)"
+                        : "none",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
 
-          {/* Infographic illustration */}
-          <div className="mb-3">
+          {/* LARGE Infographic Image + Instructions */}
+          <div className="w-full">
             <ExerciseGuide
               stepType={currentStep?.type || "rest"}
-              size="md"
-              showLabel={false}
-              showInstruction={false}
-              showBreathing={false}
               animate={true}
             />
           </div>
 
-          {/* Central breathing circle with timer */}
-          <div className="relative">
-            {/* Outer ring SVG */}
+          {/* Timer Circle — compact but prominent */}
+          <div className="relative mt-4">
             <svg
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-              width="220"
-              height="220"
-              viewBox="0 0 220 220"
+              width="140"
+              height="140"
+              viewBox="0 0 140 140"
             >
               <circle
-                cx="110"
-                cy="110"
-                r="104"
+                cx="70"
+                cy="70"
+                r="64"
                 fill="none"
                 stroke="oklch(0.20 0.03 240)"
                 strokeWidth="1.5"
               />
               <circle
-                cx="110"
-                cy="110"
-                r="104"
+                cx="70"
+                cy="70"
+                r="64"
                 fill="none"
                 stroke={stateColor}
-                strokeWidth="2.5"
-                strokeDasharray={`${2 * Math.PI * 104}`}
+                strokeWidth="3"
+                strokeDasharray={`${2 * Math.PI * 64}`}
                 strokeDashoffset={`${
                   2 *
                   Math.PI *
-                  104 *
+                  64 *
                   (1 -
                     (currentStep
                       ? (currentStep.duration - stepTimeLeft) /
@@ -401,7 +417,7 @@ function TrainingSession({
                       : 0))
                 }`}
                 strokeLinecap="round"
-                transform="rotate(-90 110 110)"
+                transform="rotate(-90 70 70)"
                 className="transition-all duration-1000 ease-linear"
                 style={{
                   filter: isSqueezing
@@ -413,19 +429,16 @@ function TrainingSession({
 
             <motion.div
               animate={{
-                scale: isSqueezing ? 1.12 : 0.9,
+                scale: isSqueezing ? 1.08 : 0.92,
               }}
               transition={{ duration: 0.8, ease: "easeInOut" }}
-              className="w-48 h-48 rounded-full flex items-center justify-center"
+              className="w-[120px] h-[120px] rounded-full flex items-center justify-center"
               style={{
                 background: `radial-gradient(circle at center, ${
                   isSqueezing
-                    ? "oklch(0.72 0.15 195 / 0.1)"
-                    : "oklch(0.45 0.06 220 / 0.05)"
+                    ? "oklch(0.72 0.15 195 / 0.08)"
+                    : "oklch(0.45 0.06 220 / 0.04)"
                 }, transparent 70%)`,
-                boxShadow: isSqueezing
-                  ? "0 0 50px oklch(0.72 0.15 195 / 0.2), inset 0 0 30px oklch(0.72 0.15 195 / 0.06)"
-                  : "0 0 15px oklch(0.45 0.06 220 / 0.08)",
               }}
             >
               <div className="text-center">
@@ -433,13 +446,13 @@ function TrainingSession({
                   key={stepTimeLeft}
                   initial={{ scale: 1.05 }}
                   animate={{ scale: 1 }}
-                  className="text-6xl font-bold font-number"
+                  className="text-5xl font-bold font-number"
                   style={{ color: stateColor }}
                 >
                   {stepTimeLeft}
                 </motion.p>
                 <p
-                  className="text-sm mt-1.5 font-semibold font-display tracking-widest uppercase"
+                  className="text-[11px] mt-0.5 font-semibold font-display tracking-widest uppercase"
                   style={{ color: stateColor }}
                 >
                   {currentStep?.label}
@@ -448,104 +461,21 @@ function TrainingSession({
             </motion.div>
           </div>
 
-          {/* On-screen text instruction */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`instruction-${currentStep?.type}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.35 }}
-              className="mt-5 text-center max-w-[280px]"
-            >
-              <p
-                className="text-[13px] leading-relaxed font-medium"
-                style={{
-                  color: isSqueezing
-                    ? "oklch(0.80 0.08 195)"
-                    : "oklch(0.55 0.03 240)",
-                }}
-              >
-                {currentStep?.type === "squeeze" &&
-                  "Siết cơ sàn chậu hướng lên — giữ bụng, đùi, mông thả lỏng"}
-                {currentStep?.type === "hold" &&
-                  "Duy trì lực siết ổn định — hít thở đều, không nín thở"}
-                {currentStep?.type === "relax" &&
-                  "Thả lỏng hoàn toàn — cảm nhận cơ giãn ra từ từ"}
-                {currentStep?.type === "rest" &&
-                  "Hít thở sâu, chuẩn bị cho lần lặp tiếp theo"}
-              </p>
-              {/* Breathing cue */}
-              <motion.div
-                className="flex items-center justify-center gap-2 mt-2"
-                animate={{ opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              >
-                <motion.div
-                  animate={{
-                    scale:
-                      currentStep?.type === "squeeze"
-                        ? [1, 0.6, 1]
-                        : currentStep?.type === "relax"
-                        ? [0.6, 1, 0.6]
-                        : [0.8, 1, 0.8],
-                  }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: "oklch(0.72 0.15 195 / 0.5)" }}
-                />
-                <p
-                  className="text-[11px] italic"
-                  style={{ color: "oklch(0.55 0.06 195)" }}
-                >
-                  {currentStep?.type === "squeeze" && "Thở ra khi siết"}
-                  {currentStep?.type === "hold" && "Thở đều, nhẹ nhàng"}
-                  {currentStep?.type === "relax" && "Hít vào khi thả"}
-                  {currentStep?.type === "rest" && "Hít sâu... thở ra..."}
-                </p>
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Step indicators */}
-          <div className="flex items-center gap-2 mt-6">
-            {program.steps.map((step, i) => (
-              <div
-                key={i}
-                className="rounded-full transition-all duration-500"
-                style={{
-                  width: i === currentStepIndex ? "28px" : "18px",
-                  height: "7px",
-                  backgroundColor:
-                    i === currentStepIndex
-                      ? "oklch(0.72 0.15 195)"
-                      : i < currentStepIndex
-                      ? "oklch(0.72 0.15 195 / 0.3)"
-                      : "oklch(0.20 0.03 240)",
-                  boxShadow:
-                    i === currentStepIndex
-                      ? "0 0 8px oklch(0.72 0.15 195 / 0.5)"
-                      : "none",
-                }}
-              />
-            ))}
-          </div>
-
           {/* Controls */}
-          <div className="flex items-center gap-8 mt-8">
+          <div className="flex items-center gap-6 mt-4">
             <button
               onClick={skipRep}
-              className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform"
+              className="w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-transform"
               style={{
                 background: "oklch(0.14 0.025 240 / 0.5)",
                 border: "1px solid oklch(0.22 0.03 240 / 0.5)",
               }}
             >
-              <SkipForward className="w-5 h-5 text-muted-foreground" />
+              <SkipForward className="w-4 h-4 text-muted-foreground" />
             </button>
             <button
               onClick={togglePause}
-              className="w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-transform"
+              className="w-14 h-14 rounded-full flex items-center justify-center active:scale-95 transition-transform"
               style={{
                 background: "oklch(0.72 0.15 195 / 0.1)",
                 border: "2px solid oklch(0.72 0.15 195 / 0.35)",
@@ -555,7 +485,7 @@ function TrainingSession({
             >
               {state === "paused" ? (
                 <Play
-                  className="w-7 h-7 ml-0.5"
+                  className="w-6 h-6 ml-0.5"
                   style={{
                     color: "oklch(0.72 0.15 195)",
                     fill: "oklch(0.72 0.15 195)",
@@ -563,16 +493,16 @@ function TrainingSession({
                 />
               ) : (
                 <Pause
-                  className="w-7 h-7"
+                  className="w-6 h-6"
                   style={{ color: "oklch(0.72 0.15 195)" }}
                 />
               )}
             </button>
-            <div className="w-12 h-12" />
+            <div className="w-11 h-11" />
           </div>
 
           {/* Overall progress bar */}
-          <div className="w-52 mt-6">
+          <div className="w-48 mt-3">
             <div
               className="h-1 rounded-full overflow-hidden"
               style={{ background: "oklch(0.18 0.02 240)" }}
@@ -585,7 +515,7 @@ function TrainingSession({
                 }}
               />
             </div>
-            <p className="text-muted-foreground text-[10px] text-center mt-2 font-number">
+            <p className="text-muted-foreground text-[10px] text-center mt-1.5 font-number">
               {Math.round(progressPercent)}% hoàn thành
             </p>
           </div>
@@ -624,81 +554,87 @@ function TrainingSession({
             </motion.div>
 
             <motion.h2
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="text-3xl font-bold text-foreground font-display"
+              className="text-2xl font-bold text-foreground font-display"
             >
               Hoàn thành!
             </motion.h2>
-
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
               className="text-muted-foreground text-sm mt-2 text-center"
             >
-              {program.nameVi} — {program.reps} lần lặp
+              {program.nameVi} · {program.reps} lần lặp
             </motion.p>
 
+            {/* Stats */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="flex gap-8 mt-10"
+              className="grid grid-cols-2 gap-3 mt-8 w-full max-w-[280px]"
             >
-              <div className="text-center">
-                <p
-                  className="text-3xl font-bold font-number"
-                  style={{ color: "oklch(0.72 0.15 195)" }}
-                >
-                  {Math.floor(totalElapsed / 60)}:
-                  {String(totalElapsed % 60).padStart(2, "0")}
+              <div
+                className="rounded-xl p-3 text-center"
+                style={{
+                  background: "oklch(0.13 0.025 240)",
+                  border: "1px solid oklch(0.22 0.03 240 / 0.5)",
+                }}
+              >
+                <p className="text-foreground font-bold text-lg font-number">
+                  {Math.floor(totalElapsed / 60)}:{String(totalElapsed % 60).padStart(2, "0")}
                 </p>
-                <p className="text-muted-foreground text-xs mt-1">Thời gian</p>
+                <p className="text-muted-foreground text-[10px] mt-0.5">
+                  Thời gian
+                </p>
               </div>
               <div
-                className="w-px"
-                style={{ background: "oklch(0.22 0.03 240 / 0.5)" }}
-              />
-              <div className="text-center">
-                <p
-                  className="text-3xl font-bold font-number"
-                  style={{ color: "oklch(0.72 0.15 195)" }}
-                >
+                className="rounded-xl p-3 text-center"
+                style={{
+                  background: "oklch(0.13 0.025 240)",
+                  border: "1px solid oklch(0.22 0.03 240 / 0.5)",
+                }}
+              >
+                <p className="text-foreground font-bold text-lg font-number">
                   {program.reps}
                 </p>
-                <p className="text-muted-foreground text-xs mt-1">Lần lặp</p>
+                <p className="text-muted-foreground text-[10px] mt-0.5">
+                  Lần lặp
+                </p>
               </div>
             </motion.div>
 
+            {/* Actions */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-              className="flex flex-col gap-3 mt-12 w-full max-w-[280px]"
+              transition={{ delay: 0.7 }}
+              className="flex flex-col gap-3 mt-8 w-full max-w-[280px]"
             >
               <button
                 onClick={handleExit}
-                className="w-full py-4 rounded-xl font-semibold font-display tracking-wide transition-all active:scale-[0.98]"
+                className="w-full py-3.5 rounded-xl font-medium font-display text-sm active:scale-[0.97] transition-transform"
                 style={{
-                  background: "oklch(0.72 0.15 195 / 0.12)",
+                  background: "oklch(0.72 0.15 195 / 0.1)",
                   border: "1px solid oklch(0.72 0.15 195 / 0.3)",
                   color: "oklch(0.72 0.15 195)",
                 }}
               >
-                VỀ TRANG CHỦ
+                Về trang chủ
               </button>
             </motion.div>
 
+            {/* Motivational quote */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
-              className="text-[10px] tracking-[0.3em] uppercase font-display mt-12"
-              style={{ color: "oklch(0.60 0.03 240 / 0.3)" }}
+              transition={{ delay: 1 }}
+              className="text-muted-foreground/40 text-[10px] mt-8 text-center italic font-display"
             >
-              BIG MANZ — ENDURANCE HAS DEPTH
+              "Endurance has depth" — BIG MANZ
             </motion.p>
           </motion.div>
         )}

@@ -1,15 +1,26 @@
 /**
  * DESIGN: Deep Current — Ocean Depth Aesthetic
  * Home page: immersive deep ocean hero with BIG MANZ branding.
- * Quick-start training button, daily stats, and streak display.
- * Mobile-first within 480px wrapper.
+ * Integrates assessment flow: new users see "Đánh giá" CTA,
+ * returning users see personalized greeting + recommended program.
+ * Coach persona throughout.
  */
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Play, Flame, Timer, Trophy, ChevronRight, Zap } from "lucide-react";
+import {
+  Play,
+  Flame,
+  Timer,
+  Trophy,
+  ChevronRight,
+  Zap,
+  ClipboardCheck,
+  Shield,
+} from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
 import BubbleParticles from "@/components/BubbleParticles";
+import { hasCompletedAssessment, loadAssessment } from "./Assessment";
 
 const HERO_BG =
   "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-deep-ocean-9qhAjfXSax7M7r5wfTrYTS.webp";
@@ -20,6 +31,8 @@ export default function Home() {
   const [, navigate] = useLocation();
   const { progress, programs, getTodayRecord, isLevelUnlocked } = useExercise();
   const todayRecord = getTodayRecord();
+  const assessed = hasCompletedAssessment();
+  const assessmentData = loadAssessment();
 
   const recommendedProgram =
     programs.find((p) => p.level === progress.currentLevel) || programs[0];
@@ -31,10 +44,31 @@ export default function Home() {
     return `${mins}m${secs > 0 ? ` ${secs}s` : ""}`;
   };
 
+  // Coach greeting based on time of day and user state
+  const getCoachGreeting = () => {
+    const hour = new Date().getHours();
+    if (!assessed) return "Bắt đầu hành trình của bạn";
+    if (progress.totalSessions === 0) return "Sẵn sàng cho phiên tập đầu tiên?";
+    if (todayRecord && todayRecord.programsCompleted.length >= 2)
+      return "Tuyệt vời! Hôm nay bạn đã tập rất tốt";
+    if (todayRecord) return "Tiếp tục phát huy nhé!";
+    if (hour < 12) return "Buổi sáng tốt lành! Tập ngay nào";
+    if (hour < 18) return "Đến giờ tập rồi!";
+    return "Tập trước khi ngủ giúp thư giãn";
+  };
+
+  const handleStartTraining = () => {
+    if (!assessed) {
+      navigate("/assessment");
+    } else {
+      navigate(`/training/${recommendedProgram.id}`);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       {/* Hero Section */}
-      <div className="relative h-[52vh] min-h-[340px] overflow-hidden">
+      <div className="relative h-[48vh] min-h-[300px] overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_BG})` }}
@@ -68,9 +102,7 @@ export default function Home() {
               </span>
             </h1>
             <p className="text-[oklch(0.95_0.01_240/0.5)] text-sm mt-3 leading-relaxed">
-              Huấn luyện sức mạnh sàn chậu.
-              <br />
-              Chỉ 5 phút mỗi ngày.
+              {getCoachGreeting()}
             </p>
           </motion.div>
 
@@ -78,10 +110,13 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            onClick={() => navigate(`/training/${recommendedProgram.id}`)}
+            onClick={handleStartTraining}
             className="mt-8 relative group active:scale-[0.97] transition-transform"
           >
-            <div className="absolute inset-0 rounded-full blur-xl transition-all duration-500" style={{ background: "oklch(0.72 0.15 195 / 0.15)" }} />
+            <div
+              className="absolute inset-0 rounded-full blur-xl transition-all duration-500"
+              style={{ background: "oklch(0.72 0.15 195 / 0.15)" }}
+            />
             <div
               className="relative flex items-center gap-3 rounded-full px-8 py-3.5 transition-all duration-300"
               style={{
@@ -89,21 +124,121 @@ export default function Home() {
                 border: "1px solid oklch(0.72 0.15 195 / 0.3)",
               }}
             >
-              <Play className="w-4 h-4 fill-[oklch(0.72_0.15_195)] text-[oklch(0.72_0.15_195)]" />
+              {assessed ? (
+                <Play className="w-4 h-4 fill-[oklch(0.72_0.15_195)] text-[oklch(0.72_0.15_195)]" />
+              ) : (
+                <ClipboardCheck className="w-4 h-4 text-[oklch(0.72_0.15_195)]" />
+              )}
               <span className="text-[oklch(0.72_0.15_195)] font-semibold font-display tracking-wider text-sm">
-                BẮT ĐẦU TẬP
+                {assessed ? "BẮT ĐẦU TẬP" : "ĐÁNH GIÁ THỂ TRẠNG"}
               </span>
             </div>
           </motion.button>
         </div>
       </div>
 
+      {/* Assessment prompt for new users */}
+      {!assessed && (
+        <div className="relative z-10 px-4 -mt-2 mb-4">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="rounded-2xl p-4"
+            style={{
+              background: "oklch(0.72 0.15 195 / 0.05)",
+              border: "1px solid oklch(0.72 0.15 195 / 0.15)",
+            }}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: "oklch(0.72 0.15 195 / 0.1)",
+                  border: "1px solid oklch(0.72 0.15 195 / 0.2)",
+                }}
+              >
+                <Shield
+                  className="w-4 h-4"
+                  style={{ color: "oklch(0.72 0.15 195)" }}
+                />
+              </div>
+              <div>
+                <p className="text-foreground text-[13px] font-semibold font-display">
+                  Huấn luyện viên cá nhân
+                </p>
+                <p className="text-muted-foreground text-[11px] mt-1 leading-relaxed">
+                  Làm bài đánh giá 2 phút để nhận lộ trình tập luyện được cá nhân
+                  hóa theo thể trạng và mục tiêu của bạn.
+                </p>
+                <button
+                  onClick={() => navigate("/assessment")}
+                  className="flex items-center gap-1 mt-2 text-[11px] font-medium font-display"
+                  style={{ color: "oklch(0.72 0.15 195)" }}
+                >
+                  Bắt đầu đánh giá
+                  <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Coach tip for assessed users */}
+      {assessed && assessmentData && (
+        <div className="relative z-10 px-4 -mt-2 mb-2">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
+            className="rounded-xl p-3 flex items-center gap-3"
+            style={{
+              background: "oklch(0.13 0.025 240)",
+              border: "1px solid oklch(0.22 0.03 240 / 0.4)",
+            }}
+          >
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+              style={{
+                background: "oklch(0.72 0.15 195 / 0.1)",
+              }}
+            >
+              <Shield
+                className="w-3.5 h-3.5"
+                style={{ color: "oklch(0.72 0.15 195)" }}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-foreground text-[12px] font-medium">
+                {progress.currentStreak > 0
+                  ? `Streak ${progress.currentStreak} ngày! Tiếp tục duy trì.`
+                  : "Tập đều đặn mỗi ngày để xây dựng streak!"}
+              </p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">
+                DEPTH COACH™
+              </p>
+            </div>
+            <button
+              onClick={() => navigate("/assessment/result")}
+              className="text-[10px] font-display flex-shrink-0 px-2 py-1 rounded-md"
+              style={{
+                color: "oklch(0.72 0.15 195 / 0.7)",
+                background: "oklch(0.72 0.15 195 / 0.06)",
+              }}
+            >
+              Xem lộ trình
+            </button>
+          </motion.div>
+        </div>
+      )}
+
       {/* Stats Cards */}
-      <div className="relative z-10 px-4 -mt-4">
+      <div className="relative z-10 px-4 mt-2">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
+          transition={{ duration: 0.5, delay: 0.45 }}
           className="grid grid-cols-3 gap-2.5"
         >
           <StatCard
@@ -128,7 +263,7 @@ export default function Home() {
       </div>
 
       {/* Today's Activity */}
-      <div className="relative z-10 px-4 mt-5">
+      <div className="relative z-10 px-4 mt-4">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -170,14 +305,14 @@ export default function Home() {
       </div>
 
       {/* Recommended Program */}
-      <div className="relative z-10 px-4 mt-5 pb-24">
+      <div className="relative z-10 px-4 mt-4 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.6 }}
         >
           <h2 className="text-[11px] font-medium text-muted-foreground mb-2.5 font-display tracking-[0.15em] uppercase">
-            Chương trình đề xuất
+            {assessed ? "Chương trình đề xuất cho bạn" : "Chương trình"}
           </h2>
           <button
             onClick={() => navigate(`/training/${recommendedProgram.id}`)}

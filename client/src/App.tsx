@@ -9,12 +9,16 @@ import Training from "./pages/Training";
 import Programs from "./pages/Programs";
 import Progress from "./pages/Progress";
 import Learn from "./pages/Learn";
+import Assessment from "./pages/Assessment";
+import AssessmentResult from "./pages/AssessmentResult";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/assessment" component={Assessment} />
+      <Route path="/assessment/result" component={AssessmentResult} />
       <Route path="/training" component={Training} />
       <Route path="/training/:programId" component={Training} />
       <Route path="/programs" component={Programs} />

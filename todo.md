@@ -1,30 +1,24 @@
-# Kegel App Enhancement - Todo
+# Kegel App Enhancement V2 - Todo
 
-## Phase 1: Additional Infographic Illustrations
-- [x] Generate 5 base infographics (find muscle, squeeze, hold, relax, breathing)
-- [ ] Generate infographic for "Quick Squeeze" (fast contract/release)
-- [ ] Generate infographic for "Endurance Hold" (long sustained hold)
-- [ ] Generate infographic for "Staircase" (progressive intensity)
-- [ ] Generate infographic for correct vs incorrect posture
-- [ ] Generate infographic for different positions (lying, standing, sitting)
+## Phase 1: Fix Training Image Display
+- [ ] Make exercise images MUCH larger during training (full-width, not tiny 28x28)
+- [ ] Add text overlay on/below images explaining the movement
+- [ ] Ensure images load correctly and are visible
 
-## Phase 2: Background Music
-- [ ] Generate ambient/meditation music for training sessions
-- [ ] Generate completion/achievement sound effect
+## Phase 2: Onboarding Assessment Quiz
+- [ ] Create Assessment page with multi-step form
+- [ ] Questions: age range, health goals, experience level, lifestyle habits, current issues
+- [ ] Store assessment results in localStorage
+- [ ] Professional "coach" tone throughout
 
-## Phase 3: ExerciseGuide Component
-- [ ] Create new ExerciseGuide component with all infographics
-- [ ] Add on-screen text instructions for each step
-- [ ] Map each program to its specific illustrations
+## Phase 3: Personalized Recommendation Engine
+- [ ] Algorithm to recommend starting level based on quiz answers
+- [ ] Custom training schedule (frequency, duration)
+- [ ] Personalized tips based on user profile
+- [ ] Route new users to quiz before first training
 
-## Phase 4: Training Page Enhancement
-- [ ] Integrate music player with play/pause controls
-- [ ] Show infographic illustration that changes with each step
-- [ ] Add detailed text guidance during squeeze/hold/relax
-- [ ] Smooth transitions between exercise states
-- [ ] Polish the overall training flow
-
-## Phase 5: Learn Page & UX Polish
-- [ ] Add full infographic gallery to Learn page
-- [ ] Optimize navigation and overall UX
-- [ ] Ensure brand consistency with bigmanz.vn
+## Phase 4: Coach Persona & UX Polish
+- [ ] Add coach persona messaging throughout app
+- [ ] Update Home page to show personalized greeting
+- [ ] Add assessment results summary on profile
+- [ ] Polish flow: onboarding → quiz → recommendation → training
