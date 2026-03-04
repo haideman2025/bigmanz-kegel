@@ -8,7 +8,7 @@
  * - Compact timer + progress indicators
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useLocation, useParams } from "wouter";
+import { useLocation, useParams, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -41,7 +41,9 @@ interface ProgramData {
 export default function Training() {
   const params = useParams<{ programId: string }>();
   const [, navigate] = useLocation();
+  const searchString = useSearch();
   const { getProgram, completeSession, progress, programs } = useExercise();
+  const showGuide = new URLSearchParams(searchString).get("guide") === "1";
 
   const programId =
     params.programId ||
@@ -71,6 +73,7 @@ export default function Training() {
     <TrainingSession
       key={program.id}
       program={program}
+      showGuideFirst={showGuide}
       onComplete={(duration) => {
         completeSession(program.id, duration);
       }}
@@ -81,14 +84,16 @@ export default function Training() {
 
 function TrainingSession({
   program,
+  showGuideFirst = false,
   onComplete,
   onExit,
 }: {
   program: ProgramData;
+  showGuideFirst?: boolean;
   onComplete: (duration: number) => void;
   onExit: () => void;
 }) {
-  const [state, setState] = useState<TrainingState>("guide");
+  const [state, setState] = useState<TrainingState>(showGuideFirst ? "guide" : "ready");
   const [currentRep, setCurrentRep] = useState(0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [stepTimeLeft, setStepTimeLeft] = useState(0);
