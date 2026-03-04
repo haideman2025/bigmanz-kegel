@@ -245,7 +245,7 @@ export default function Home() {
           <div className="space-y-2.5">
             {/* THÂN — Physical */}
             <PillarCard
-              svgIcon={<PillarBodyIcon size={40} />}
+              svgIcon={<PillarBodyIcon />}
               icon={<Dumbbell className="w-4 h-4" />}
               title="THÂN"
               subtitle="Sức khỏe thể chất"
@@ -257,7 +257,7 @@ export default function Home() {
 
             {/* TÂM — Mental */}
             <PillarCard
-              svgIcon={<PillarMindIcon size={40} />}
+              svgIcon={<PillarMindIcon />}
               icon={<Brain className="w-4 h-4" />}
               title="TÂM"
               subtitle="Sức khỏe tinh thần"
@@ -269,7 +269,7 @@ export default function Home() {
 
             {/* TRÍ — Knowledge */}
             <PillarCard
-              svgIcon={<PillarKnowledgeIcon size={40} />}
+              svgIcon={<PillarKnowledgeIcon />}
               icon={<BookOpen className="w-4 h-4" />}
               title="TRÍ"
               subtitle="Kiến thức & Dinh dưỡng"
