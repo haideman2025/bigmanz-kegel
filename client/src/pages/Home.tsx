@@ -23,9 +23,9 @@ import BubbleParticles from "@/components/BubbleParticles";
 import { hasCompletedAssessment, loadAssessment } from "./Assessment";
 
 const HERO_BG =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-deep-ocean-9qhAjfXSax7M7r5wfTrYTS.webp";
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-deep-ocean_42b1941e.png";
 const DEPTH_BG =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/depth-pattern-2FrnXwb6HbpHG3EMbbEjiq.webp";
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/depth-pattern_87845517.png";
 
 export default function Home() {
   const [, navigate] = useLocation();

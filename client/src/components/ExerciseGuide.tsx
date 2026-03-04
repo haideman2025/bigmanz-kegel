@@ -8,31 +8,31 @@ import { motion, AnimatePresence } from "framer-motion";
 // Medical infographic illustrations mapped to exercise states
 const STEP_IMAGES: Record<string, string> = {
   squeeze:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-5EWVmAqnHqkKCBPDDJsNfQ.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze_9c09c469.png",
   hold:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold-3rnHKU8gYTTFMrqzBaJJRE.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold_6c7e898d.png",
   relax:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax-5YPXDTrVpqJgRfHKdZk5Uc.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax_16eee736.png",
   rest:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-9GjJrWyFVPFjYHEFxVxHY5.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing_9455bdf7.png",
 };
 
 // Program-specific illustrations
 export const PROGRAM_IMAGES: Record<string, string> = {
   "find-muscle":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-d3Vu5oqzVWpxjbXFgpxVrQ.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle_78966fd6.png",
   "quick-squeeze":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-nrdc45tRGVSqgRNBNNHqJc.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze_d472ad85.png",
   "endurance-hold":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-5W7vXtjLve5guy9n87agBj.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold_e93f44aa.png",
   staircase:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-HmhcDU5xMCjfJfdWmoUYNF.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase_06931ea3.png",
   "posture-correct":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-cEgxA5jAf3iRvs4Lm4TE9L.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct_30a14902.png",
   "positions-guide":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide-HJJ5XhdeaKmbvg7nYodBtL.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide_3d0e2101.png",
   breathing:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-9GjJrWyFVPFjYHEFxVxHY5.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing_9455bdf7.png",
 };
 
 const LABELS: Record<string, string> = {

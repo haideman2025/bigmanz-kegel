@@ -12,17 +12,17 @@ import BottomNav from "@/components/BottomNav";
 // Program thumbnail images
 const PROGRAM_THUMBS: Record<string, string> = {
   surface:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-d3Vu5oqzVWpxjbXFgpxVrQ.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle_78966fd6.png",
   shallow:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-5EWVmAqnHqkKCBPDDJsNfQ.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze_9c09c469.png",
   mid:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-5W7vXtjLve5guy9n87agBj.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold_e93f44aa.png",
   deep:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-HmhcDU5xMCjfJfdWmoUYNF.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase_06931ea3.png",
   abyss:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-nrdc45tRGVSqgRNBNNHqJc.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze_d472ad85.png",
   hadal:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-cEgxA5jAf3iRvs4Lm4TE9L.webp",
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct_30a14902.png",
 };
 
 export default function Programs() {

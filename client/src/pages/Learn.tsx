@@ -22,7 +22,7 @@ import BottomNav from "@/components/BottomNav";
 import { ExerciseInfographicGallery } from "@/components/ExerciseGuide";
 
 const ACHIEVEMENT_IMG =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/achievement-glow-HNEypzhF3bp4MybgVtLNMi.webp";
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/achievement-glow_96952c7e.png";
 
 type TabId = "guide" | "knowledge";
 
