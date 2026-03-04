@@ -24,8 +24,10 @@ import {
 import { useExercise, type ExerciseStep } from "@/contexts/ExerciseContext";
 import ExerciseGuide from "@/components/ExerciseGuide";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { PROGRAM_IMAGES, getGuideData } from "@/components/ProgramGuide";
+import { BookOpen, Info, Target, AlertTriangle } from "lucide-react";
 
-type TrainingState = "ready" | "active" | "paused" | "complete";
+type TrainingState = "guide" | "ready" | "active" | "paused" | "complete";
 
 interface ProgramData {
   id: string;
@@ -86,7 +88,7 @@ function TrainingSession({
   onComplete: (duration: number) => void;
   onExit: () => void;
 }) {
-  const [state, setState] = useState<TrainingState>("ready");
+  const [state, setState] = useState<TrainingState>("guide");
   const [currentRep, setCurrentRep] = useState(0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [stepTimeLeft, setStepTimeLeft] = useState(0);
@@ -253,6 +255,20 @@ function TrainingSession({
           state === "complete" ? "oklch(0.10 0.02 240)" : bgDepth,
       }}
     >
+      {/* Pre-Training Guide Screen */}
+      <AnimatePresence>
+        {state === "guide" && (
+          <PreTrainingGuide
+            program={program}
+            onStart={() => {
+              setState("ready");
+              setCountdown(3);
+            }}
+            onExit={handleExit}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Subtle ripple effects during squeeze */}
       {state === "active" && isSqueezing && (
         <>
@@ -380,6 +396,7 @@ function TrainingSession({
               stepType={(currentStep?.type || "rest") as any}
               animate={true}
               customInstruction={currentStep?.instruction}
+              programId={program.id}
             />
           </div>
 
@@ -641,5 +658,167 @@ function TrainingSession({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+// ========== PRE-TRAINING GUIDE SCREEN ==========
+function PreTrainingGuide({
+  program,
+  onStart,
+  onExit,
+}: {
+  program: ProgramData;
+  onStart: () => void;
+  onExit: () => void;
+}) {
+  const guide = getGuideData(program.id);
+  const heroImage = PROGRAM_IMAGES[program.id];
+  const accentColor = "oklch(0.72 0.15 195)";
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="absolute inset-0 z-30 overflow-y-auto"
+      style={{ background: "oklch(0.08 0.02 240)" }}
+    >
+      {/* Hero Image */}
+      {heroImage && (
+        <div className="relative w-full" style={{ maxHeight: "280px" }}>
+          <img
+            src={heroImage}
+            alt={program.nameVi}
+            className="w-full h-[280px] object-cover"
+            loading="eager"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.08_0.02_240)] via-[oklch(0.08_0.02_240/0.3)] to-transparent" />
+
+          {/* Back button */}
+          <button
+            onClick={onExit}
+            className="absolute top-[max(1rem,env(safe-area-inset-top))] left-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md"
+            style={{ background: "oklch(0.10 0.02 240 / 0.7)", border: "1px solid oklch(0.25 0.03 240 / 0.5)" }}
+          >
+            <ArrowLeft className="w-4 h-4 text-foreground" />
+          </button>
+
+          {/* Program name overlay */}
+          <div className="absolute bottom-4 left-4 right-4">
+            <p className="text-[10px] font-display tracking-wider uppercase" style={{ color: `${accentColor}90` }}>
+              {program.depthLabel}
+            </p>
+            <h1 className="text-2xl font-bold text-foreground font-display mt-1">{program.nameVi}</h1>
+          </div>
+        </div>
+      )}
+
+      {/* Content */}
+      <div className="px-4 pb-[max(6rem,env(safe-area-inset-bottom))]">
+        {/* Quick stats */}
+        <div className="flex gap-3 mt-4">
+          <div className="flex-1 rounded-xl p-3 text-center" style={{ background: `${accentColor}08`, border: `1px solid ${accentColor}15` }}>
+            <p className="text-foreground font-bold text-lg font-number">
+              {Math.floor(program.totalDuration / 60)}:{String(program.totalDuration % 60).padStart(2, "0")}
+            </p>
+            <p className="text-muted-foreground text-[9px] mt-0.5">Thời gian</p>
+          </div>
+          <div className="flex-1 rounded-xl p-3 text-center" style={{ background: `${accentColor}08`, border: `1px solid ${accentColor}15` }}>
+            <p className="text-foreground font-bold text-lg font-number">{program.reps}</p>
+            <p className="text-muted-foreground text-[9px] mt-0.5">Lần lặp</p>
+          </div>
+          <div className="flex-1 rounded-xl p-3 text-center" style={{ background: `${accentColor}08`, border: `1px solid ${accentColor}15` }}>
+            <p className="text-foreground font-bold text-lg font-number">{program.steps.length}</p>
+            <p className="text-muted-foreground text-[9px] mt-0.5">Bước</p>
+          </div>
+        </div>
+
+        {guide && (
+          <>
+            {/* Preparation */}
+            <div className="mt-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Info className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <h3 className="text-[11px] font-medium text-muted-foreground font-display tracking-[0.15em] uppercase">Chuẩn bị</h3>
+              </div>
+              <p className="text-foreground/70 text-[13px] leading-relaxed p-3 rounded-xl" style={{ background: "oklch(0.12 0.02 240)", border: "1px solid oklch(0.22 0.03 240 / 0.4)" }}>
+                {guide.preparation}
+              </p>
+            </div>
+
+            {/* Steps preview */}
+            <div className="mt-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Target className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <h3 className="text-[11px] font-medium text-muted-foreground font-display tracking-[0.15em] uppercase">Các bước tập</h3>
+              </div>
+              <div className="space-y-2">
+                {guide.stepGuides.map((step, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 p-3 rounded-xl"
+                    style={{ background: "oklch(0.12 0.02 240)", border: "1px solid oklch(0.22 0.03 240 / 0.4)" }}
+                  >
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${accentColor}12`, border: `1px solid ${accentColor}20` }}>
+                      <span className="text-xs font-bold font-number" style={{ color: accentColor }}>{i + 1}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-foreground text-[13px] font-medium font-display">{step.label} · {step.duration}s</p>
+                      <p className="text-muted-foreground text-[11px] mt-0.5 line-clamp-1">{step.instruction}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Key tips */}
+            <div className="mt-5">
+              <div className="flex items-center gap-2 mb-2">
+                <BookOpen className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <h3 className="text-[11px] font-medium text-muted-foreground font-display tracking-[0.15em] uppercase">Mẹo quan trọng</h3>
+              </div>
+              <div className="space-y-1.5">
+                {guide.tips.slice(0, 3).map((tip, i) => (
+                  <div key={i} className="flex items-start gap-2 p-2.5 rounded-xl" style={{ background: "oklch(0.12 0.02 240)", border: "1px solid oklch(0.22 0.03 240 / 0.4)" }}>
+                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: `${accentColor}60` }} />
+                    <span className="text-[12px] text-foreground/70 leading-relaxed">{tip}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Warnings */}
+            {guide.warnings.length > 0 && (
+              <div className="mt-4">
+                <div className="flex items-start gap-2 p-3 rounded-xl" style={{ background: "oklch(0.65 0.18 20 / 0.05)", border: "1px solid oklch(0.65 0.18 20 / 0.1)" }}>
+                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: "oklch(0.75 0.15 55)" }} />
+                  <div className="space-y-1">
+                    {guide.warnings.map((w, i) => (
+                      <p key={i} className="text-[11px] text-foreground/60 leading-relaxed">{w}</p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Fixed bottom CTA */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3" style={{ background: "linear-gradient(to top, oklch(0.08 0.02 240), oklch(0.08 0.02 240 / 0.9), transparent)" }}>
+        <button
+          onClick={onStart}
+          className="w-full py-4 rounded-2xl font-bold font-display text-[15px] active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
+          style={{
+            background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
+            color: "oklch(0.10 0.02 240)",
+            boxShadow: `0 4px 20px ${accentColor}40`,
+          }}
+        >
+          <Play className="w-5 h-5 fill-current" />
+          BẮT ĐẦU TẬP
+        </button>
+      </div>
+    </motion.div>
   );
 }

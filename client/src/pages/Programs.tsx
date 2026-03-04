@@ -1,15 +1,17 @@
 /**
  * DESIGN: Deep Current — Men's Health Platform
  * Programs page: 3 category tabs (Kegel, Thiền thở, Thể lực)
- * ALL ILLUSTRATIONS ARE INLINE SVG — NO CDN DEPENDENCIES
+ * Now with ProgramDetailSheet for detailed visual guides before training.
+ * Tap a program → opens guide sheet → "BẮT ĐẦU TẬP" navigates to training.
  */
 import { useLocation, useSearch } from "wouter";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, ChevronRight, Dumbbell, Brain, Waves, ExternalLink } from "lucide-react";
+import { Lock, ChevronRight, Dumbbell, Brain, Waves, ExternalLink, BookOpen } from "lucide-react";
 import { useExercise, type TrainingCategory } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
-import { getProgramIllustration } from "@/components/Illustrations";
+import { PROGRAM_IMAGES } from "@/components/ProgramGuide";
+import { ProgramDetailSheet } from "@/components/ProgramGuide";
 
 const TABS: { id: TrainingCategory; label: string; icon: React.ReactNode; color: string }[] = [
   { id: "kegel", label: "Kegel", icon: <Waves className="w-3.5 h-3.5" />, color: "oklch(0.72 0.15 195)" },
@@ -25,6 +27,7 @@ export default function Programs() {
   const params = new URLSearchParams(searchString);
   const initialTab = (params.get("tab") as TrainingCategory) || "kegel";
   const [activeTab, setActiveTab] = useState<TrainingCategory>(initialTab);
+  const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
 
   useEffect(() => {
     const p = new URLSearchParams(searchString);
@@ -44,6 +47,8 @@ export default function Programs() {
 
   const currentTab = TABS.find(t => t.id === activeTab)!;
   const programs = getPrograms();
+  const allPrograms = [...kegelPrograms, ...meditationPrograms, ...bodyweightPrograms];
+  const selectedProgram = selectedProgramId ? allPrograms.find(p => p.id === selectedProgramId) : null;
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -110,6 +115,7 @@ export default function Programs() {
                 const isCurrent = activeTab === "kegel" && program.level === progress.currentLevel;
                 const darkness = activeTab === "kegel" ? 0.14 - index * 0.012 : 0.14;
                 const bgColor = `oklch(${Math.max(darkness, 0.06)} 0.025 240)`;
+                const programImage = PROGRAM_IMAGES[program.id];
 
                 return (
                   <motion.div
@@ -118,36 +124,53 @@ export default function Programs() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: index * 0.05 }}
                   >
-                    <button
-                      onClick={() => unlocked && navigate(`/training/${program.id}`)}
-                      disabled={!unlocked}
-                      className="w-full text-left active:scale-[0.99] transition-transform"
-                    >
-                      <div className={`flex items-start gap-3 ${activeTab !== "kegel" ? "pl-0" : ""}`}>
-                        {/* Depth dot for kegel */}
-                        {activeTab === "kegel" && (
-                          <div className="relative flex-shrink-0 mt-5">
-                            <div
-                              className="w-3.5 h-3.5 rounded-full flex items-center justify-center transition-all"
-                              style={{
-                                border: isCurrent ? `2px solid ${currentTab.color}` : unlocked ? `2px solid ${currentTab.color}50` : "2px solid oklch(0.30 0.02 240)",
-                                background: isCurrent ? `${currentTab.color}20` : "transparent",
-                                boxShadow: isCurrent ? `0 0 10px ${currentTab.color}40` : "none",
-                              }}
-                            >
-                              {isCurrent && <div className="w-1 h-1 rounded-full" style={{ background: currentTab.color }} />}
-                            </div>
+                    <div className={`flex items-start gap-3 ${activeTab !== "kegel" ? "pl-0" : ""}`}>
+                      {/* Depth dot for kegel */}
+                      {activeTab === "kegel" && (
+                        <div className="relative flex-shrink-0 mt-5">
+                          <div
+                            className="w-3.5 h-3.5 rounded-full flex items-center justify-center transition-all"
+                            style={{
+                              border: isCurrent ? `2px solid ${currentTab.color}` : unlocked ? `2px solid ${currentTab.color}50` : "2px solid oklch(0.30 0.02 240)",
+                              background: isCurrent ? `${currentTab.color}20` : "transparent",
+                              boxShadow: isCurrent ? `0 0 10px ${currentTab.color}40` : "none",
+                            }}
+                          >
+                            {isCurrent && <div className="w-1 h-1 rounded-full" style={{ background: currentTab.color }} />}
                           </div>
+                        </div>
+                      )}
+
+                      {/* Card */}
+                      <div
+                        className={`flex-1 rounded-xl overflow-hidden transition-all duration-300 ${!unlocked ? "opacity-35" : ""}`}
+                        style={{
+                          backgroundColor: bgColor,
+                          border: isCurrent ? `1px solid ${currentTab.color}30` : "1px solid oklch(0.22 0.03 240 / 0.5)",
+                        }}
+                      >
+                        {/* Program hero image thumbnail */}
+                        {unlocked && programImage && (
+                          <button
+                            onClick={() => setSelectedProgramId(program.id)}
+                            className="w-full relative overflow-hidden active:opacity-90 transition-opacity"
+                            style={{ maxHeight: "120px" }}
+                          >
+                            <img
+                              src={programImage}
+                              alt={program.nameVi}
+                              className="w-full h-[120px] object-cover"
+                              loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.10_0.02_240)] via-transparent to-transparent" />
+                            <div className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-1 rounded-lg backdrop-blur-md" style={{ background: "oklch(0.10 0.02 240 / 0.7)", border: `1px solid ${currentTab.color}30` }}>
+                              <BookOpen className="w-3 h-3" style={{ color: currentTab.color }} />
+                              <span className="text-[9px] font-medium font-display" style={{ color: currentTab.color }}>Xem hướng dẫn</span>
+                            </div>
+                          </button>
                         )}
 
-                        {/* Card */}
-                        <div
-                          className={`flex-1 rounded-xl p-3.5 transition-all duration-300 ${!unlocked ? "opacity-35" : ""}`}
-                          style={{
-                            backgroundColor: bgColor,
-                            border: isCurrent ? `1px solid ${currentTab.color}30` : "1px solid oklch(0.22 0.03 240 / 0.5)",
-                          }}
-                        >
+                        <div className="p-3.5">
                           <div className="flex items-center justify-between">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
@@ -185,15 +208,18 @@ export default function Programs() {
                               )}
                             </div>
 
-                            <div className="flex-shrink-0 ml-3 flex items-center gap-2">
-                              {/* Inline SVG illustration instead of CDN image */}
-                              {unlocked && (
-                                <div className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center" style={{ background: "oklch(0.10 0.02 240)", border: "1px solid oklch(0.22 0.03 240 / 0.3)" }}>
-                                  {getProgramIllustration(program.id, 40)}
-                                </div>
-                              )}
+                            <div className="flex-shrink-0 ml-3 flex items-center">
                               {unlocked ? (
-                                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                                <button
+                                  onClick={() => navigate(`/training/${program.id}`)}
+                                  className="w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-transform"
+                                  style={{
+                                    background: `${currentTab.color}12`,
+                                    border: `1px solid ${currentTab.color}25`,
+                                  }}
+                                >
+                                  <ChevronRight className="w-5 h-5" style={{ color: currentTab.color }} />
+                                </button>
                               ) : (
                                 <Lock className="w-4 h-4 text-muted-foreground/40" />
                               )}
@@ -201,7 +227,7 @@ export default function Programs() {
                           </div>
                         </div>
                       </div>
-                    </button>
+                    </div>
                   </motion.div>
                 );
               })}
@@ -219,6 +245,27 @@ export default function Programs() {
             </div>
           )}
         </motion.div>
+      </AnimatePresence>
+
+      {/* Program Detail Sheet */}
+      <AnimatePresence>
+        {selectedProgram && (
+          <ProgramDetailSheet
+            programId={selectedProgram.id}
+            programName={selectedProgram.name}
+            programNameVi={selectedProgram.nameVi}
+            programDescription={selectedProgram.description}
+            totalDuration={selectedProgram.totalDuration}
+            reps={selectedProgram.reps}
+            stepsCount={selectedProgram.steps.length}
+            category={selectedProgram.category}
+            onClose={() => setSelectedProgramId(null)}
+            onStart={() => {
+              setSelectedProgramId(null);
+              navigate(`/training/${selectedProgram.id}`);
+            }}
+          />
+        )}
       </AnimatePresence>
 
       <BottomNav />

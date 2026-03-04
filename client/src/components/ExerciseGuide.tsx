@@ -1,36 +1,38 @@
 /**
  * DESIGN: Deep Current — Ocean Depth / Men's Health Platform
  * ExerciseGuide: Shows HIGH-QUALITY AI-generated exercise illustrations during training.
+ * Now uses program-specific images from ProgramGuide + step-type images.
  * Images show anatomical body postures with muscle highlights and directional arrows.
- * Uses CDN images tied to webdev project lifecycle (persistent).
  */
 import { motion, AnimatePresence } from "framer-motion";
+import { STEP_IMAGES, PROGRAM_IMAGES } from "@/components/ProgramGuide";
 
 type StepType = "squeeze" | "hold" | "relax" | "rest" | "inhale" | "exhale" | "active" | "pause";
 
 // ★ AI-Generated exercise images — high quality, anatomical style
+// Now uses the new batch of images from ProgramGuide
 const EXERCISE_IMAGES: Record<string, string> = {
-  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-squeeze-WgDK6M3gSHe9Bepx7s8qYR.webp",
-  hold: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-hold-6e4eojYXs8UcgocAUzYuNF.webp",
-  relax: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-relax-nAHwgKCHa7sCL3xsfE9dm5.webp",
-  rest: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-rest-jFQG87DndqnGyNayQaDntu.webp",
-  inhale: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-breathing-aW5W4sBhtGTkj7gTUke4TT.webp",
-  exhale: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-breathing-aW5W4sBhtGTkj7gTUke4TT.webp",
-  active: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-bridge-BdrMZxwR8AE4NFLuNEL2A7.webp",
-  pause: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-meditation-erR3tfTAaSddqrQCvmLAYz.webp",
+  squeeze: STEP_IMAGES.squeeze,
+  hold: STEP_IMAGES.hold,
+  relax: STEP_IMAGES.relax,
+  rest: STEP_IMAGES.rest,
+  inhale: STEP_IMAGES.inhale,
+  exhale: STEP_IMAGES.exhale,
+  active: STEP_IMAGES.active,
+  pause: STEP_IMAGES.pause,
 };
 
 // Gallery images for Learn page
 export const TECHNIQUE_IMAGES = {
-  anatomy: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-anatomy-bkQYjHEojREeCLyad34XBZ.webp",
-  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-squeeze-WgDK6M3gSHe9Bepx7s8qYR.webp",
-  hold: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-hold-6e4eojYXs8UcgocAUzYuNF.webp",
-  quick: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-quick-jwN6U8kKqwPrrvWvsxCYN4.webp",
-  staircase: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-staircase-3aycjB9FGEvJih9Lumkvm6.webp",
-  breathing: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-breathing-aW5W4sBhtGTkj7gTUke4TT.webp",
-  bridge: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-bridge-BdrMZxwR8AE4NFLuNEL2A7.webp",
-  relax: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-relax-nAHwgKCHa7sCL3xsfE9dm5.webp",
-  meditation: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/ex-meditation-erR3tfTAaSddqrQCvmLAYz.webp",
+  anatomy: STEP_IMAGES.squeeze,
+  squeeze: STEP_IMAGES.squeeze,
+  hold: STEP_IMAGES.hold,
+  quick: STEP_IMAGES.squeeze,
+  staircase: STEP_IMAGES.hold,
+  breathing: STEP_IMAGES.inhale,
+  bridge: PROGRAM_IMAGES["pelvic-bridge"] || STEP_IMAGES.active,
+  relax: STEP_IMAGES.relax,
+  meditation: STEP_IMAGES.inhale,
 };
 
 const LABELS: Record<string, string> = {
@@ -46,17 +48,17 @@ const LABELS: Record<string, string> = {
 
 const INSTRUCTIONS: Record<string, string[]> = {
   squeeze: [
-    "Siết cơ sàn chậu hướng LÊN TRÊN ↑",
+    "Siết cơ sàn chậu hướng LÊN TRÊN",
     "Giữ bụng, đùi, mông thả lỏng hoàn toàn",
     "Tưởng tượng đang nâng vùng đáy chậu lên",
   ],
   hold: [
-    "Duy trì lực siết ổn định 🔒",
+    "Duy trì lực siết ổn định",
     "Hít thở đều, KHÔNG nín thở",
     "Giữ nguyên cường độ, đừng để cơ chùng",
   ],
   relax: [
-    "Thả lỏng hoàn toàn cơ sàn chậu ↓",
+    "Thả lỏng hoàn toàn cơ sàn chậu",
     "Cảm nhận cơ giãn ra từ từ",
     "Hít vào nhẹ nhàng, thư giãn toàn thân",
   ],
@@ -66,12 +68,12 @@ const INSTRUCTIONS: Record<string, string[]> = {
     "Tập trung vào nhịp thở đều đặn",
   ],
   inhale: [
-    "Hít vào SÂU qua mũi ↓",
+    "Hít vào SÂU qua mũi",
     "Phình bụng ra, phổi mở rộng",
     "Cảm nhận năng lượng tràn vào cơ thể",
   ],
   exhale: [
-    "Thở ra TỪ TỪ qua miệng ↑",
+    "Thở ra TỪ TỪ qua miệng",
     "Xẹp bụng, đẩy hết khí ra",
     "Thả lỏng vai và cổ",
   ],
@@ -88,33 +90,44 @@ const INSTRUCTIONS: Record<string, string[]> = {
 };
 
 const BREATHING: Record<string, string> = {
-  squeeze: "↗ Thở ra khi siết",
-  hold: "↔ Thở đều, nhẹ nhàng",
-  relax: "↙ Hít vào khi thả",
-  rest: "○ Hít sâu... thở ra...",
-  inhale: "↗ Hít vào sâu qua mũi",
-  exhale: "↙ Thở ra từ từ qua miệng",
-  active: "↔ Thở đều theo nhịp động tác",
-  pause: "○ Thở tự nhiên, thư giãn",
+  squeeze: "Thở ra khi siết",
+  hold: "Thở đều, nhẹ nhàng",
+  relax: "Hít vào khi thả",
+  rest: "Hít sâu... thở ra...",
+  inhale: "Hít vào sâu qua mũi",
+  exhale: "Thở ra từ từ qua miệng",
+  active: "Thở đều theo nhịp động tác",
+  pause: "Thở tự nhiên, thư giãn",
 };
 
 interface TrainingGuideProps {
   stepType: StepType;
   animate?: boolean;
   customInstruction?: string;
+  programId?: string;
 }
 
 export default function ExerciseGuide({
   stepType,
   animate = true,
   customInstruction,
+  programId,
 }: TrainingGuideProps) {
   const label = LABELS[stepType] || "";
   const instructions = customInstruction
     ? [customInstruction]
     : INSTRUCTIONS[stepType] || [];
   const breathing = BREATHING[stepType] || "";
-  const imageUrl = EXERCISE_IMAGES[stepType] || EXERCISE_IMAGES.squeeze;
+
+  // Use program-specific image if available, otherwise fall back to step-type image
+  let imageUrl = EXERCISE_IMAGES[stepType] || EXERCISE_IMAGES.squeeze;
+  if (programId && PROGRAM_IMAGES[programId]) {
+    // For active/squeeze steps, use the program image; for relax/rest, use step image
+    if (stepType === "squeeze" || stepType === "active" || stepType === "inhale" || stepType === "hold") {
+      imageUrl = PROGRAM_IMAGES[programId];
+    }
+  }
+
   const isActive =
     stepType === "squeeze" ||
     stepType === "hold" ||
@@ -132,7 +145,7 @@ export default function ExerciseGuide({
           transition={{ duration: 0.4, ease: "easeInOut" }}
           className="w-full"
         >
-          {/* ★ LARGE Image Container — Full width */}
+          {/* LARGE Image Container — Full width */}
           <div
             className="relative w-full rounded-2xl overflow-hidden mx-auto"
             style={{
@@ -144,7 +157,7 @@ export default function ExerciseGuide({
                 : "2px solid oklch(0.22 0.03 240 / 0.3)",
             }}
           >
-            {/* ★ HIGH-QUALITY AI Image — Full width, auto height */}
+            {/* HIGH-QUALITY AI Image — Full width, auto height */}
             <img
               src={imageUrl}
               alt={label}
@@ -229,7 +242,7 @@ export default function ExerciseGuide({
             )}
           </div>
 
-          {/* ★ Text Instructions Below — Larger, clearer */}
+          {/* Text Instructions Below — Larger, clearer */}
           <div className="mt-4 px-2">
             <div className="space-y-2">
               {instructions.map((instruction, i) => (
@@ -343,7 +356,7 @@ export function ExerciseInfographicGallery() {
             border: "1px solid oklch(0.22 0.03 240 / 0.6)",
           }}
         >
-          {/* ★ Large AI-generated image on top */}
+          {/* Large AI-generated image on top */}
           <div className="w-full overflow-hidden">
             <img
               src={tech.image}
