@@ -377,8 +377,9 @@ function TrainingSession({
           {/* LARGE Infographic Image + Instructions */}
           <div className="w-full">
             <ExerciseGuide
-              stepType={currentStep?.type || "rest"}
+              stepType={(currentStep?.type || "rest") as any}
               animate={true}
+              customInstruction={currentStep?.instruction}
             />
           </div>
 

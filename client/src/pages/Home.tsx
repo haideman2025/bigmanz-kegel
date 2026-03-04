@@ -1,9 +1,7 @@
 /**
- * DESIGN: Deep Current — Ocean Depth Aesthetic
- * Home page: immersive deep ocean hero with BIG MANZ branding.
- * Integrates assessment flow: new users see "Đánh giá" CTA,
- * returning users see personalized greeting + recommended program.
- * Coach persona throughout.
+ * DESIGN: Deep Current — Men's Health Platform
+ * Home page: 3 pillars (THÂN-TÂM-TRÍ), mission statement,
+ * personalized coach, BIG MANZ product integration.
  */
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -13,29 +11,32 @@ import {
   Timer,
   Trophy,
   ChevronRight,
-  Zap,
   ClipboardCheck,
   Shield,
+  Dumbbell,
+  Brain,
+  BookOpen,
+  ExternalLink,
 } from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
 import BottomNav from "@/components/BottomNav";
 import BubbleParticles from "@/components/BubbleParticles";
 import { hasCompletedAssessment, loadAssessment } from "./Assessment";
 
-const HERO_BG =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-deep-ocean_42b1941e.png";
-const DEPTH_BG =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/depth-pattern_87845517.png";
+const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/hero-mens-health-7A7smuHsvGdhZCr5iypRLc.webp";
+const PILLAR_BODY = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-body-8CjvTbEpXJJSzJuff2PUye.webp";
+const PILLAR_MIND = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-mind-4LqXY8pS63NhF3paWDBNHs.webp";
+const PILLAR_KNOWLEDGE = "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/pillar-knowledge-YwXDcRBsMsgr8rKejaF2M5.webp";
 
 export default function Home() {
   const [, navigate] = useLocation();
-  const { progress, programs, getTodayRecord, isLevelUnlocked } = useExercise();
+  const { progress, programs, getTodayRecord, kegelPrograms } = useExercise();
   const todayRecord = getTodayRecord();
   const assessed = hasCompletedAssessment();
   const assessmentData = loadAssessment();
 
   const recommendedProgram =
-    programs.find((p) => p.level === progress.currentLevel) || programs[0];
+    kegelPrograms.find((p) => p.level === progress.currentLevel) || kegelPrograms[0];
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -44,10 +45,9 @@ export default function Home() {
     return `${mins}m${secs > 0 ? ` ${secs}s` : ""}`;
   };
 
-  // Coach greeting based on time of day and user state
   const getCoachGreeting = () => {
     const hour = new Date().getHours();
-    if (!assessed) return "Bắt đầu hành trình của bạn";
+    if (!assessed) return "Xây dựng nền tảng sức khỏe vững chãi";
     if (progress.totalSessions === 0) return "Sẵn sàng cho phiên tập đầu tiên?";
     if (todayRecord && todayRecord.programsCompleted.length >= 2)
       return "Tuyệt vời! Hôm nay bạn đã tập rất tốt";
@@ -68,13 +68,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       {/* Hero Section */}
-      <div className="relative h-[48vh] min-h-[300px] overflow-hidden">
+      <div className="relative h-[44vh] min-h-[280px] overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_BG})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.10_0.02_240/0.2)] via-transparent to-background" />
-        <BubbleParticles count={12} intensity={0.5} />
+        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.10_0.02_240/0.3)] via-transparent to-background" />
+        <BubbleParticles count={8} intensity={0.4} />
 
         <div className="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
           <motion.div
@@ -83,25 +83,24 @@ export default function Home() {
             transition={{ duration: 0.8 }}
           >
             <p
-              className="text-xs font-medium tracking-[0.35em] uppercase mb-3 font-display"
+              className="text-[10px] font-medium tracking-[0.4em] uppercase mb-2 font-display"
               style={{ color: "oklch(0.72 0.15 195 / 0.7)" }}
             >
-              BIG MANZ
+              BIG MANZ · FOR THE BIG THINGS
             </p>
-            <h1 className="text-4xl font-extrabold tracking-tight font-display leading-none">
+            <h1 className="text-3xl font-extrabold tracking-tight font-display leading-none">
               <span className="text-[oklch(0.95_0.01_240)]">DEPTH</span>
               <br />
               <span
                 className="text-[oklch(0.72_0.15_195)]"
                 style={{
-                  textShadow:
-                    "0 0 20px oklch(0.72 0.15 195 / 0.4), 0 0 50px oklch(0.72 0.15 195 / 0.15)",
+                  textShadow: "0 0 20px oklch(0.72 0.15 195 / 0.4), 0 0 50px oklch(0.72 0.15 195 / 0.15)",
                 }}
               >
                 TRAINING
               </span>
             </h1>
-            <p className="text-[oklch(0.95_0.01_240/0.5)] text-sm mt-3 leading-relaxed">
+            <p className="text-[oklch(0.95_0.01_240/0.5)] text-xs mt-2 leading-relaxed max-w-[260px]">
               {getCoachGreeting()}
             </p>
           </motion.div>
@@ -111,14 +110,14 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3 }}
             onClick={handleStartTraining}
-            className="mt-8 relative group active:scale-[0.97] transition-transform"
+            className="mt-6 relative group active:scale-[0.97] transition-transform"
           >
             <div
               className="absolute inset-0 rounded-full blur-xl transition-all duration-500"
               style={{ background: "oklch(0.72 0.15 195 / 0.15)" }}
             />
             <div
-              className="relative flex items-center gap-3 rounded-full px-8 py-3.5 transition-all duration-300"
+              className="relative flex items-center gap-3 rounded-full px-7 py-3 transition-all duration-300"
               style={{
                 background: "oklch(0.72 0.15 195 / 0.12)",
                 border: "1px solid oklch(0.72 0.15 195 / 0.3)",
@@ -137,9 +136,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Assessment prompt for new users */}
-      {!assessed && (
-        <div className="relative z-10 px-4 -mt-2 mb-4">
+      {/* Assessment / Coach Prompt */}
+      {!assessed ? (
+        <div className="relative z-10 px-4 -mt-2 mb-3">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -158,35 +157,27 @@ export default function Home() {
                   border: "1px solid oklch(0.72 0.15 195 / 0.2)",
                 }}
               >
-                <Shield
-                  className="w-4 h-4"
-                  style={{ color: "oklch(0.72 0.15 195)" }}
-                />
+                <Shield className="w-4 h-4" style={{ color: "oklch(0.72 0.15 195)" }} />
               </div>
               <div>
                 <p className="text-foreground text-[13px] font-semibold font-display">
                   Huấn luyện viên cá nhân
                 </p>
                 <p className="text-muted-foreground text-[11px] mt-1 leading-relaxed">
-                  Làm bài đánh giá 2 phút để nhận lộ trình tập luyện được cá nhân
-                  hóa theo thể trạng và mục tiêu của bạn.
+                  Làm bài đánh giá 2 phút để nhận lộ trình cá nhân hóa theo thể trạng và mục tiêu.
                 </p>
                 <button
                   onClick={() => navigate("/assessment")}
                   className="flex items-center gap-1 mt-2 text-[11px] font-medium font-display"
                   style={{ color: "oklch(0.72 0.15 195)" }}
                 >
-                  Bắt đầu đánh giá
-                  <ChevronRight className="w-3 h-3" />
+                  Bắt đầu đánh giá <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
             </div>
           </motion.div>
         </div>
-      )}
-
-      {/* Coach tip for assessed users */}
-      {assessed && assessmentData && (
+      ) : (
         <div className="relative z-10 px-4 -mt-2 mb-2">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -200,14 +191,9 @@ export default function Home() {
           >
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-              style={{
-                background: "oklch(0.72 0.15 195 / 0.1)",
-              }}
+              style={{ background: "oklch(0.72 0.15 195 / 0.1)" }}
             >
-              <Shield
-                className="w-3.5 h-3.5"
-                style={{ color: "oklch(0.72 0.15 195)" }}
-              />
+              <Shield className="w-3.5 h-3.5" style={{ color: "oklch(0.72 0.15 195)" }} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-foreground text-[12px] font-medium">
@@ -215,9 +201,7 @@ export default function Home() {
                   ? `Streak ${progress.currentStreak} ngày! Tiếp tục duy trì.`
                   : "Tập đều đặn mỗi ngày để xây dựng streak!"}
               </p>
-              <p className="text-muted-foreground text-[10px] mt-0.5">
-                DEPTH COACH™
-              </p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">DEPTH COACH™</p>
             </div>
             <button
               onClick={() => navigate("/assessment/result")}
@@ -239,35 +223,132 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.45 }}
-          className="grid grid-cols-3 gap-2.5"
+          className="grid grid-cols-3 gap-2"
         >
-          <StatCard
-            icon={<Flame className="w-4 h-4" />}
-            iconColor="oklch(0.65 0.18 20)"
-            value={progress.currentStreak}
-            label="Streak"
-          />
-          <StatCard
-            icon={<Timer className="w-4 h-4" />}
-            iconColor="oklch(0.72 0.15 195)"
-            value={formatTime(progress.totalTime)}
-            label="Tổng thời gian"
-          />
-          <StatCard
-            icon={<Trophy className="w-4 h-4" />}
-            iconColor="oklch(0.80 0.12 80)"
-            value={progress.totalSessions}
-            label="Phiên tập"
-          />
+          <StatCard icon={<Flame className="w-4 h-4" />} iconColor="oklch(0.65 0.18 20)" value={progress.currentStreak} label="Streak" />
+          <StatCard icon={<Timer className="w-4 h-4" />} iconColor="oklch(0.72 0.15 195)" value={formatTime(progress.totalTime)} label="Tổng thời gian" />
+          <StatCard icon={<Trophy className="w-4 h-4" />} iconColor="oklch(0.80 0.12 80)" value={progress.totalSessions} label="Phiên tập" />
         </motion.div>
       </div>
 
-      {/* Today's Activity */}
-      <div className="relative z-10 px-4 mt-4">
+      {/* === 3 PILLARS: THÂN - TÂM - TRÍ === */}
+      <div className="relative z-10 px-4 mt-5">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.5 }}
+        >
+          <h2 className="text-[11px] font-medium text-muted-foreground mb-3 font-display tracking-[0.15em] uppercase">
+            3 Trụ cột sức khỏe
+          </h2>
+          <div className="space-y-2.5">
+            {/* THÂN — Physical */}
+            <PillarCard
+              image={PILLAR_BODY}
+              icon={<Dumbbell className="w-4 h-4" />}
+              title="THÂN"
+              subtitle="Sức khỏe thể chất"
+              description="Kegel, bài tập sàn chậu, nâng hông, squat — xây dựng nền tảng thể lực vững chãi"
+              color="oklch(0.72 0.15 195)"
+              onClick={() => navigate("/programs")}
+              tag={`${kegelPrograms.length + 3} bài tập`}
+            />
+
+            {/* TÂM — Mental */}
+            <PillarCard
+              image={PILLAR_MIND}
+              icon={<Brain className="w-4 h-4" />}
+              title="TÂM"
+              subtitle="Sức khỏe tinh thần"
+              description="Thiền thở, Box Breathing, Wim Hof — giảm stress, tăng testosterone tự nhiên"
+              color="oklch(0.70 0.14 160)"
+              onClick={() => navigate("/programs?tab=meditation")}
+              tag="3 chương trình"
+            />
+
+            {/* TRÍ — Knowledge */}
+            <PillarCard
+              image={PILLAR_KNOWLEDGE}
+              icon={<BookOpen className="w-4 h-4" />}
+              title="TRÍ"
+              subtitle="Kiến thức & Dinh dưỡng"
+              description="Hiểu cơ thể, dinh dưỡng sinh lý, thói quen lành mạnh — kiến thức là sức mạnh"
+              color="oklch(0.75 0.12 80)"
+              onClick={() => navigate("/learn")}
+              tag="Bài viết chuyên sâu"
+            />
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Mission Statement */}
+      <div className="relative z-10 px-4 mt-5">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.6 }}
+          className="rounded-2xl p-4 text-center"
+          style={{
+            background: "linear-gradient(135deg, oklch(0.14 0.03 240), oklch(0.12 0.02 200))",
+            border: "1px solid oklch(0.22 0.03 240 / 0.4)",
+          }}
+        >
+          <p className="text-[10px] font-display tracking-[0.2em] uppercase mb-2" style={{ color: "oklch(0.72 0.15 195 / 0.6)" }}>
+            Sứ mệnh
+          </p>
+          <p className="text-[13px] leading-relaxed text-foreground/80 font-body">
+            Giúp nam giới thời đại số xây dựng <span className="text-[oklch(0.72_0.15_195)] font-semibold">nền tảng sức khỏe vững chãi</span> để phát triển sự nghiệp và duy trì nòi giống, trước thực trạng tỉ lệ vô sinh nam đang tăng cao toàn cầu.
+          </p>
+        </motion.div>
+      </div>
+
+      {/* BIG MANZ Product CTA */}
+      <div className="relative z-10 px-4 mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.65 }}
+        >
+          <button
+            onClick={() => navigate("/shop")}
+            className="w-full text-left active:scale-[0.99] transition-transform"
+          >
+            <div
+              className="rounded-2xl p-4 flex items-center gap-3"
+              style={{
+                background: "linear-gradient(135deg, oklch(0.16 0.04 195), oklch(0.12 0.03 220))",
+                border: "1px solid oklch(0.72 0.15 195 / 0.15)",
+              }}
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: "oklch(0.72 0.15 195 / 0.1)",
+                  border: "1px solid oklch(0.72 0.15 195 / 0.2)",
+                }}
+              >
+                <ExternalLink className="w-4 h-4" style={{ color: "oklch(0.72 0.15 195)" }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-foreground text-[13px] font-semibold font-display">
+                  Sản phẩm BIG MANZ
+                </p>
+                <p className="text-muted-foreground text-[11px] mt-0.5">
+                  F1 Gel & C1 Spray — bổ trợ tối ưu cho lộ trình tập luyện
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            </div>
+          </button>
+        </motion.div>
+      </div>
+
+      {/* Today's Activity */}
+      <div className="relative z-10 px-4 mt-4 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.7 }}
         >
           <h2 className="text-[11px] font-medium text-muted-foreground mb-2.5 font-display tracking-[0.15em] uppercase">
             Hôm nay
@@ -283,15 +364,17 @@ export default function Home() {
                     {formatTime(todayRecord.totalTime)} tập luyện
                   </p>
                 </div>
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center"
+                <button
+                  onClick={() => navigate(`/training/${recommendedProgram.id}`)}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-medium font-display"
                   style={{
                     background: "oklch(0.72 0.15 195 / 0.1)",
+                    color: "oklch(0.72 0.15 195)",
                     border: "1px solid oklch(0.72 0.15 195 / 0.2)",
                   }}
                 >
-                  <Zap className="w-4 h-4 text-[oklch(0.72_0.15_195)]" />
-                </div>
+                  Tập thêm
+                </button>
               </div>
             </div>
           ) : (
@@ -304,115 +387,70 @@ export default function Home() {
         </motion.div>
       </div>
 
-      {/* Recommended Program */}
-      <div className="relative z-10 px-4 mt-4 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.6 }}
-        >
-          <h2 className="text-[11px] font-medium text-muted-foreground mb-2.5 font-display tracking-[0.15em] uppercase">
-            {assessed ? "Chương trình đề xuất cho bạn" : "Chương trình"}
-          </h2>
-          <button
-            onClick={() => navigate(`/training/${recommendedProgram.id}`)}
-            className="w-full text-left active:scale-[0.99] transition-transform"
-          >
-            <div
-              className="relative overflow-hidden rounded-2xl"
-              style={{
-                border: "1px solid oklch(0.72 0.15 195 / 0.2)",
-              }}
-            >
-              <div
-                className="absolute inset-0 bg-cover bg-center opacity-40"
-                style={{ backgroundImage: `url(${DEPTH_BG})` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/60" />
-              <div className="relative p-4 flex items-center justify-between">
-                <div>
-                  <p
-                    className="text-[10px] font-medium tracking-wider uppercase font-display"
-                    style={{ color: "oklch(0.72 0.15 195 / 0.7)" }}
-                  >
-                    Level {recommendedProgram.level} —{" "}
-                    {recommendedProgram.depthLabel}
-                  </p>
-                  <h3 className="text-lg font-bold text-foreground mt-1 font-display">
-                    {recommendedProgram.nameVi}
-                  </h3>
-                  <p className="text-muted-foreground text-xs mt-1">
-                    {formatTime(recommendedProgram.totalDuration)} ·{" "}
-                    {recommendedProgram.reps} lần lặp
-                  </p>
-                </div>
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{
-                    background: "oklch(0.72 0.15 195 / 0.08)",
-                    border: "1px solid oklch(0.72 0.15 195 / 0.25)",
-                  }}
-                >
-                  <ChevronRight className="w-5 h-5 text-[oklch(0.72_0.15_195)]" />
-                </div>
-              </div>
-            </div>
-          </button>
-        </motion.div>
-
-        {/* Quick Links */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.7 }}
-          className="mt-3 space-y-2"
-        >
-          {programs
-            .filter((p) => p.id !== recommendedProgram.id)
-            .slice(0, 2)
-            .map((program) => {
-              const unlocked = isLevelUnlocked(program.level);
-              return (
-                <button
-                  key={program.id}
-                  onClick={() =>
-                    unlocked && navigate(`/training/${program.id}`)
-                  }
-                  disabled={!unlocked}
-                  className="w-full text-left active:scale-[0.99] transition-transform"
-                >
-                  <div
-                    className={`rounded-xl border p-3.5 flex items-center justify-between transition-all duration-300 ${
-                      unlocked
-                        ? "bg-card/30 border-border/25 hover:border-border/40"
-                        : "bg-card/10 border-border/10 opacity-40"
-                    }`}
-                  >
-                    <div>
-                      <p className="text-foreground text-sm font-medium font-display">
-                        {program.nameVi}
-                      </p>
-                      <p className="text-muted-foreground text-xs mt-0.5">
-                        Level {program.level} ·{" "}
-                        {formatTime(program.totalDuration)}
-                      </p>
-                    </div>
-                    {unlocked ? (
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    ) : (
-                      <span className="text-xs text-muted-foreground/40 font-display">
-                        Khóa
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-        </motion.div>
-      </div>
-
       <BottomNav />
     </div>
+  );
+}
+
+function PillarCard({
+  image,
+  icon,
+  title,
+  subtitle,
+  description,
+  color,
+  onClick,
+  tag,
+}: {
+  image: string;
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  description: string;
+  color: string;
+  onClick: () => void;
+  tag: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left active:scale-[0.99] transition-transform"
+    >
+      <div
+        className="relative overflow-hidden rounded-2xl h-[100px]"
+        style={{ border: `1px solid ${color}20` }}
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30"
+          style={{ backgroundImage: `url(${image})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/50" />
+        <div className="relative p-3.5 flex items-center gap-3 h-full">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{
+              background: `${color}15`,
+              border: `1px solid ${color}30`,
+            }}
+          >
+            <div style={{ color }}>{icon}</div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold font-display" style={{ color }}>
+                {title}
+              </h3>
+              <span className="text-[9px] px-1.5 py-0.5 rounded-full font-display" style={{ background: `${color}10`, color: `${color}90` }}>
+                {tag}
+              </span>
+            </div>
+            <p className="text-foreground text-[11px] font-medium mt-0.5">{subtitle}</p>
+            <p className="text-muted-foreground text-[10px] mt-0.5 line-clamp-2">{description}</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+        </div>
+      </div>
+    </button>
   );
 }
 
@@ -429,14 +467,14 @@ function StatCard({
 }) {
   return (
     <div
-      className="bg-card/40 backdrop-blur-sm rounded-xl p-3 text-center"
+      className="bg-card/40 backdrop-blur-sm rounded-xl p-2.5 text-center"
       style={{ border: `1px solid oklch(0.22 0.03 240 / 0.6)` }}
     >
-      <div className="flex justify-center mb-1.5" style={{ color: iconColor }}>
+      <div className="flex justify-center mb-1" style={{ color: iconColor }}>
         {icon}
       </div>
-      <p className="text-foreground font-bold text-base font-number">{value}</p>
-      <p className="text-muted-foreground text-[10px] mt-0.5">{label}</p>
+      <p className="text-foreground font-bold text-sm font-number">{value}</p>
+      <p className="text-muted-foreground text-[9px] mt-0.5">{label}</p>
     </div>
   );
 }

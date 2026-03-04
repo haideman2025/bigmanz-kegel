@@ -1,48 +1,62 @@
 /**
- * DESIGN: Deep Current — Ocean Depth Aesthetic
- * ExerciseGuide: Shows LARGE medical-style infographic illustrations during training.
- * Full-width images with clear text instructions overlay.
+ * DESIGN: Deep Current — Ocean Depth / Men's Health Platform
+ * ExerciseGuide: Shows LARGE infographic illustrations during training.
+ * Supports all step types: squeeze, hold, relax, rest, inhale, exhale, active, pause
  */
 import { motion, AnimatePresence } from "framer-motion";
 
-// Medical infographic illustrations mapped to exercise states
-const STEP_IMAGES: Record<string, string> = {
-  squeeze:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze_9c09c469.png",
-  hold:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold_6c7e898d.png",
-  relax:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax_16eee736.png",
-  rest:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing_9455bdf7.png",
+// CDN image URLs (verified working)
+const CDN = {
+  squeeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step2-squeeze-2rjZJnhqPRFdFkPrjqTvPT.png",
+  hold: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step3-hold-gTUQxHVBrqcN7xtABPFhAi.png",
+  relax: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step4-relax-j8BUhVYsGNKNNwvFkRzLFi.png",
+  breathing: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing-kZjCuAjTpXp3pJALVjJVmh.png",
+  findMuscle: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle-gvUxFYCLjWKPtEE5pVEbSn.png",
+  quickSqueeze: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze-4aCVbLMRKuT2xGBwGjfCjp.png",
+  endurance: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold-bBhXLN2XFCqFnCcqN2JMQH.png",
+  staircase: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase-dxkfJqGkGXJjZXDqJJcXVP.png",
+  posture: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct-5JHxwNKDdKSJJBfqmqwHKi.png",
+  positions: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide-2ypyaLRQzSCNJcVpKBRzuX.png",
+  meditation: "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/meditation-guide-AaWGbPxF5C9qWJNrHXAvQU.webp",
 };
 
-// Program-specific illustrations
-export const PROGRAM_IMAGES: Record<string, string> = {
-  "find-muscle":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step1-find-muscle_78966fd6.png",
-  "quick-squeeze":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-quick-squeeze_d472ad85.png",
-  "endurance-hold":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-endurance-hold_e93f44aa.png",
-  staircase:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-staircase_06931ea3.png",
-  "posture-correct":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-posture-correct_30a14902.png",
-  "positions-guide":
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-positions-guide_3d0e2101.png",
-  breathing:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/kegel-step5-breathing_9455bdf7.png",
+// Step type to image mapping — covers ALL step types
+const STEP_IMAGES: Record<string, string> = {
+  squeeze: CDN.squeeze,
+  hold: CDN.hold,
+  relax: CDN.relax,
+  rest: CDN.breathing,
+  inhale: CDN.breathing,
+  exhale: CDN.meditation,
+  active: CDN.posture,
+  pause: CDN.relax,
 };
+
+// Program-specific illustrations for gallery
+export const PROGRAM_IMAGES: Record<string, string> = {
+  "find-muscle": CDN.findMuscle,
+  "quick-squeeze": CDN.quickSqueeze,
+  "endurance-hold": CDN.endurance,
+  staircase: CDN.staircase,
+  "posture-correct": CDN.posture,
+  "positions-guide": CDN.positions,
+  breathing: CDN.breathing,
+  meditation: CDN.meditation,
+};
+
+type StepType = "squeeze" | "hold" | "relax" | "rest" | "inhale" | "exhale" | "active" | "pause";
 
 const LABELS: Record<string, string> = {
   squeeze: "SIẾT CHẶT",
   hold: "GIỮ",
   relax: "THẢ LỎNG",
   rest: "NGHỈ",
+  inhale: "HÍT VÀO",
+  exhale: "THỞ RA",
+  active: "VẬN ĐỘNG",
+  pause: "NGHỈ",
 };
 
-// Detailed on-screen instructions for each step type
 const INSTRUCTIONS: Record<string, string[]> = {
   squeeze: [
     "Siết cơ sàn chậu hướng lên trên",
@@ -64,34 +78,61 @@ const INSTRUCTIONS: Record<string, string[]> = {
     "Thả lỏng toàn bộ cơ thể",
     "Tập trung vào nhịp thở đều đặn",
   ],
+  inhale: [
+    "Hít vào sâu qua mũi",
+    "Phình bụng ra, phổi mở rộng",
+    "Cảm nhận năng lượng tràn vào cơ thể",
+  ],
+  exhale: [
+    "Thở ra từ từ qua miệng",
+    "Xẹp bụng, đẩy hết khí ra",
+    "Thả lỏng vai và cổ",
+  ],
+  active: [
+    "Thực hiện động tác theo hướng dẫn",
+    "Giữ form đúng, không vội",
+    "Phối hợp hơi thở với chuyển động",
+  ],
+  pause: [
+    "Nghỉ ngắn, phục hồi",
+    "Hít thở đều, thả lỏng cơ",
+    "Chuẩn bị cho hiệp tiếp theo",
+  ],
 };
 
-// Breathing cues
 const BREATHING: Record<string, string> = {
   squeeze: "↗ Thở ra khi siết",
   hold: "↔ Thở đều, nhẹ nhàng",
   relax: "↙ Hít vào khi thả",
   rest: "○ Hít sâu... thở ra...",
+  inhale: "↗ Hít vào sâu qua mũi",
+  exhale: "↙ Thở ra từ từ qua miệng",
+  active: "↔ Thở đều theo nhịp động tác",
+  pause: "○ Thở tự nhiên, thư giãn",
 };
 
 interface TrainingGuideProps {
-  stepType: "squeeze" | "hold" | "relax" | "rest";
+  stepType: StepType;
   animate?: boolean;
+  customInstruction?: string;
 }
 
-/**
- * LARGE training guide — shows full-width image + text instructions
- * This is the main component shown during active training
- */
 export default function ExerciseGuide({
   stepType,
   animate = true,
+  customInstruction,
 }: TrainingGuideProps) {
   const imgSrc = STEP_IMAGES[stepType] || STEP_IMAGES.rest;
   const label = LABELS[stepType] || "";
-  const instructions = INSTRUCTIONS[stepType] || [];
+  const instructions = customInstruction
+    ? [customInstruction]
+    : INSTRUCTIONS[stepType] || [];
   const breathing = BREATHING[stepType] || "";
-  const isActive = stepType === "squeeze" || stepType === "hold";
+  const isActive =
+    stepType === "squeeze" ||
+    stepType === "hold" ||
+    stepType === "inhale" ||
+    stepType === "active";
 
   return (
     <div className="w-full">
@@ -106,7 +147,7 @@ export default function ExerciseGuide({
         >
           {/* Large Image Container */}
           <div
-            className="relative w-full aspect-[4/3] max-h-[240px] rounded-2xl overflow-hidden mx-auto"
+            className="relative w-full aspect-[4/3] max-h-[260px] rounded-2xl overflow-hidden mx-auto"
             style={{
               boxShadow: isActive
                 ? "0 0 40px oklch(0.72 0.15 195 / 0.3), 0 8px 32px oklch(0 0 0 / 0.4)"
@@ -123,7 +164,7 @@ export default function ExerciseGuide({
               loading="eager"
             />
 
-            {/* Gradient overlay for text readability */}
+            {/* Gradient overlay */}
             <div
               className="absolute inset-0"
               style={{
@@ -132,7 +173,7 @@ export default function ExerciseGuide({
               }}
             />
 
-            {/* Label badge on image */}
+            {/* Label badge */}
             <div className="absolute top-3 left-3">
               <div
                 className="px-3 py-1.5 rounded-lg backdrop-blur-md"
@@ -158,7 +199,7 @@ export default function ExerciseGuide({
               </div>
             </div>
 
-            {/* Breathing cue on image */}
+            {/* Breathing cue */}
             <div className="absolute bottom-3 left-3 right-3">
               <motion.div
                 animate={{ opacity: [0.6, 1, 0.6] }}
@@ -168,17 +209,13 @@ export default function ExerciseGuide({
                 <motion.div
                   animate={{
                     scale:
-                      stepType === "squeeze"
+                      stepType === "squeeze" || stepType === "inhale" || stepType === "active"
                         ? [1, 0.6, 1]
-                        : stepType === "relax"
+                        : stepType === "relax" || stepType === "exhale"
                         ? [0.6, 1, 0.6]
                         : [0.8, 1, 0.8],
                   }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{ background: "oklch(0.72 0.15 195 / 0.7)" }}
                 />
@@ -245,163 +282,91 @@ export default function ExerciseGuide({
 }
 
 /**
- * Full infographic gallery showing all exercise techniques with images
+ * Full infographic gallery showing all exercise techniques
  */
 export function ExerciseInfographicGallery() {
   const techniques = [
     {
       id: "find-muscle",
       title: "Xác định cơ sàn chậu",
-      description:
-        "Bước đầu tiên: tìm đúng nhóm cơ. Thử dừng dòng nước khi đi tiểu — đó chính là cơ sàn chậu.",
-      image: PROGRAM_IMAGES["find-muscle"],
+      description: "Bước đầu tiên: tìm đúng nhóm cơ. Thử dừng dòng nước khi đi tiểu — đó chính là cơ sàn chậu.",
+      image: CDN.findMuscle,
     },
     {
       id: "basic-squeeze",
       title: "Siết cơ bản",
-      description:
-        "Siết cơ sàn chậu hướng lên trên trong 3-5 giây. Giữ bụng, đùi, mông thả lỏng hoàn toàn.",
-      image: STEP_IMAGES.squeeze,
+      description: "Siết cơ sàn chậu hướng lên trên trong 3-5 giây. Giữ bụng, đùi, mông thả lỏng hoàn toàn.",
+      image: CDN.squeeze,
     },
     {
       id: "endurance-hold",
       title: "Giữ bền",
-      description:
-        "Siết và giữ nguyên lực trong 5-15 giây. Hít thở đều, không nín thở. Đây là bài tập xây dựng sức bền.",
-      image: PROGRAM_IMAGES["endurance-hold"],
+      description: "Siết và giữ nguyên lực trong 5-15 giây. Hít thở đều, không nín thở.",
+      image: CDN.endurance,
     },
     {
       id: "quick-squeeze",
       title: "Siết nhanh",
-      description:
-        "Siết-thả nhanh liên tục trong 2 giây mỗi lần. Rèn luyện phản xạ và tốc độ co cơ.",
-      image: PROGRAM_IMAGES["quick-squeeze"],
-    },
-    {
-      id: "staircase",
-      title: "Bậc thang",
-      description:
-        "Tăng dần cường độ siết qua 3 mức: nhẹ → vừa → mạnh. Giữ ở mức mạnh nhất rồi thả từ từ.",
-      image: PROGRAM_IMAGES.staircase,
+      description: "Siết-thả nhanh liên tục trong 2 giây mỗi lần. Rèn luyện phản xạ và tốc độ co cơ.",
+      image: CDN.quickSqueeze,
     },
     {
       id: "breathing",
       title: "Phối hợp hô hấp",
-      description:
-        "Thở ra khi siết, hít vào khi thả. Phối hợp nhịp thở giúp tăng hiệu quả bài tập lên 40%.",
-      image: PROGRAM_IMAGES.breathing,
+      description: "Thở ra khi siết, hít vào khi thả. Phối hợp nhịp thở giúp tăng hiệu quả bài tập lên 40%.",
+      image: CDN.breathing,
     },
-  ];
-
-  const guides = [
     {
       id: "posture",
-      title: "Tư thế đúng vs sai",
-      description:
-        "Ngồi thẳng lưng, hai chân đặt phẳng trên sàn. Không khom lưng hoặc bắt chéo chân khi tập.",
-      image: PROGRAM_IMAGES["posture-correct"],
-    },
-    {
-      id: "positions",
-      title: "Các tư thế tập luyện",
-      description:
-        "Bạn có thể tập Kegel ở 3 tư thế: nằm ngửa (dễ nhất), ngồi ghế, và đứng (khó nhất).",
-      image: PROGRAM_IMAGES["positions-guide"],
+      title: "Tư thế đúng",
+      description: "Ngồi thẳng lưng, hai chân đặt phẳng trên sàn. Không khom lưng khi tập.",
+      image: CDN.posture,
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Technique Cards */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <div
-            className="w-1 h-4 rounded-full"
-            style={{ background: "oklch(0.72 0.15 195)" }}
-          />
-          <h3 className="text-foreground text-sm font-bold font-display">
-            Kỹ thuật tập luyện
-          </h3>
-        </div>
-        <div className="space-y-2.5">
-          {techniques.map((tech, index) => (
-            <motion.div
-              key={tech.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: index * 0.06 }}
-              className="rounded-xl overflow-hidden"
+    <div className="space-y-3">
+      {techniques.map((tech, index) => (
+        <motion.div
+          key={tech.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: index * 0.05 }}
+          className="rounded-2xl overflow-hidden"
+          style={{
+            background: "oklch(0.14 0.025 240)",
+            border: "1px solid oklch(0.22 0.03 240 / 0.6)",
+          }}
+        >
+          <div className="aspect-[16/9] relative overflow-hidden">
+            <img
+              src={tech.image}
+              alt={tech.title}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+            <div
+              className="absolute inset-0"
               style={{
-                background: "oklch(0.13 0.025 240)",
-                border: "1px solid oklch(0.22 0.03 240 / 0.5)",
+                background: "linear-gradient(to top, oklch(0.10 0.025 240 / 0.9) 0%, transparent 50%)",
               }}
-            >
-              {/* Large image on top */}
-              <div className="w-full h-44 overflow-hidden">
-                <img
-                  src={tech.image}
-                  alt={tech.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div className="p-3.5">
-                <p className="text-foreground text-[14px] font-semibold font-display leading-tight">
-                  {tech.title}
-                </p>
-                <p className="text-muted-foreground text-[12px] leading-relaxed mt-1.5">
-                  {tech.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Posture & Position Guides */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <div
-            className="w-1 h-4 rounded-full"
-            style={{ background: "oklch(0.65 0.18 20)" }}
-          />
-          <h3 className="text-foreground text-sm font-bold font-display">
-            Hướng dẫn tư thế
-          </h3>
-        </div>
-        <div className="space-y-2.5">
-          {guides.map((guide, index) => (
-            <motion.div
-              key={guide.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.4 + index * 0.08 }}
-              className="rounded-xl overflow-hidden"
-              style={{
-                background: "oklch(0.13 0.025 240)",
-                border: "1px solid oklch(0.22 0.03 240 / 0.5)",
-              }}
-            >
-              <div className="h-48 overflow-hidden">
-                <img
-                  src={guide.image}
-                  alt={guide.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div className="p-3.5">
-                <p className="text-foreground text-[14px] font-semibold font-display">
-                  {guide.title}
-                </p>
-                <p className="text-muted-foreground text-[12px] leading-relaxed mt-1.5">
-                  {guide.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
+            />
+            <div className="absolute bottom-3 left-3">
+              <h3
+                className="text-sm font-bold font-display"
+                style={{ color: "oklch(0.92 0.01 240)" }}
+              >
+                {tech.title}
+              </h3>
+            </div>
+          </div>
+          <div className="p-3">
+            <p className="text-[12px] leading-relaxed text-muted-foreground">
+              {tech.description}
+            </p>
+          </div>
+        </motion.div>
+      ))}
     </div>
   );
 }

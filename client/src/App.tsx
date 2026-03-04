@@ -9,6 +9,7 @@ import Training from "./pages/Training";
 import Programs from "./pages/Programs";
 import Progress from "./pages/Progress";
 import Learn from "./pages/Learn";
+import Shop from "./pages/Shop";
 import Assessment from "./pages/Assessment";
 import AssessmentResult from "./pages/AssessmentResult";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/programs" component={Programs} />
       <Route path="/progress" component={Progress} />
       <Route path="/learn" component={Learn} />
+      <Route path="/shop" component={Shop} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

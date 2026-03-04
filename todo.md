@@ -1,24 +1,33 @@
-# Kegel App Enhancement V2 - Todo
+# BIG MANZ DEPTH TRAINING - App Transformation Plan
 
-## Phase 1: Fix Training Image Display
-- [ ] Make exercise images MUCH larger during training (full-width, not tiny 28x28)
-- [ ] Add text overlay on/below images explaining the movement
-- [ ] Ensure images load correctly and are visible
+## Phase 1: Generate New Visual Assets
+- [ ] Hero image for men's health platform
+- [ ] Icons/illustrations for 3 pillars (Thân-Tâm-Trí)
+- [ ] BIG MANZ product showcase images
 
-## Phase 2: Onboarding Assessment Quiz
-- [ ] Create Assessment page with multi-step form
-- [ ] Questions: age range, health goals, experience level, lifestyle habits, current issues
-- [ ] Store assessment results in localStorage
-- [ ] Professional "coach" tone throughout
+## Phase 2: Restructure App Architecture
+- [ ] Update ExerciseContext to support 3 training categories
+- [ ] Add meditation/breathing programs
+- [ ] Add bodyweight/pelvic health exercises
+- [ ] Update navigation for new structure
 
-## Phase 3: Personalized Recommendation Engine
-- [ ] Algorithm to recommend starting level based on quiz answers
-- [ ] Custom training schedule (frequency, duration)
-- [ ] Personalized tips based on user profile
-- [ ] Route new users to quiz before first training
+## Phase 3: Rebuild Home Page
+- [ ] Mission statement about male health crisis
+- [ ] 3-pillar dashboard (Thân-Tâm-Trí)
+- [ ] BIG MANZ product banner
+- [ ] Daily challenge system
 
-## Phase 4: Coach Persona & UX Polish
-- [ ] Add coach persona messaging throughout app
-- [ ] Update Home page to show personalized greeting
-- [ ] Add assessment results summary on profile
-- [ ] Polish flow: onboarding → quiz → recommendation → training
+## Phase 4: Build New Pages
+- [ ] Meditation/Breathing training page
+- [ ] BIG MANZ Product showcase page (links to bigmanz.vn)
+- [ ] Men's health knowledge hub (fertility crisis stats)
+
+## Phase 5: Product Integration
+- [ ] Product recommendation cards in training
+- [ ] MANZ PROTOCOL™ integration
+- [ ] Links to bigmanz.vn throughout
+
+## Phase 6: Polish & Test
+- [ ] Test all flows
+- [ ] TypeScript check
+- [ ] Save checkpoint
