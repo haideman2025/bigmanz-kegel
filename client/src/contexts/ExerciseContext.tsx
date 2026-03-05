@@ -338,10 +338,16 @@ const ExerciseContext = createContext<ExerciseContextType | null>(null);
 export function ExerciseProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  
+  // Only call server APIs when user is authenticated
+  const meQuery = trpc.auth.me.useQuery(undefined, { retry: false, refetchOnWindowFocus: false });
+  const isAuthenticated = Boolean(meQuery.data);
+  
   const saveProgressMutation = trpc.progress.save.useMutation();
   const { data: serverProgress } = trpc.progress.get.useQuery(undefined, {
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: isAuthenticated, // Only fetch when logged in
   });
 
   // Load progress from server on first auth (merge with local)
@@ -361,11 +367,13 @@ export function ExerciseProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     saveProgress(progress);
-    // Debounced sync to server
+    // Debounced sync to server (only when authenticated)
     if (syncTimer.current) clearTimeout(syncTimer.current);
-    syncTimer.current = setTimeout(() => {
-      saveProgressMutation.mutate({ progressData: progress });
-    }, 2000);
+    if (isAuthenticated) {
+      syncTimer.current = setTimeout(() => {
+        saveProgressMutation.mutate({ progressData: progress });
+      }, 2000);
+    }
   }, [progress]);
 
   const getToday = () => new Date().toISOString().split("T")[0];

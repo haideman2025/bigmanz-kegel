@@ -18,6 +18,11 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
+  // Don't redirect on public pages (assessment quiz flow)
+  const publicPaths = ["/assessment", "/"];
+  const currentPath = window.location.pathname;
+  if (publicPaths.some(p => currentPath === p || currentPath.startsWith("/assessment"))) return;
+
   window.location.href = getLoginUrl();
 };
 

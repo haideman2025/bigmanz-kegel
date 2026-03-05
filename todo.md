@@ -47,3 +47,6 @@
 - [x] After results, require registration/login to access full features
 - [x] Logged-in users who completed quiz go to Home directly
 - [x] Remove Onboarding from Home (quiz replaces it as first experience)
+
+## Bug Fix
+- [x] Fix: New users see login prompt instead of quiz when first accessing app
