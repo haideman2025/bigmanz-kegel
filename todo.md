@@ -101,3 +101,10 @@
 - [x] Add imageUrl column to academy_lessons table
 - [x] Store image URLs in database for each lesson (23/23 updated)
 - [x] Update LessonViewer UI with landing-page style hero images
+
+## Inline Visual Storytelling Illustrations
+- [x] Extract all lesson content sections and identify key visual moments (91 sections)
+- [x] Generate inline illustrations for each section within every lesson (91/91 images)
+- [x] Upload all inline images to CDN (91/91 uploaded)
+- [x] Embed images into lesson content markdown in database (23/23 lessons updated)
+- [x] Update LessonViewer to render inline images beautifully (rounded, shadow, lazy loading)

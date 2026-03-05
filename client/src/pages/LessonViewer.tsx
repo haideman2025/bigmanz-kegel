@@ -29,8 +29,26 @@ function renderMarkdown(md: string) {
   while (i < lines.length) {
     const line = lines[i];
 
+    // Markdown images: ![alt](url)
+    const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)/);
+    if (imgMatch) {
+      const [, alt, src] = imgMatch;
+      elements.push(
+        <div key={i} className="my-5 -mx-4 sm:-mx-6">
+          <div className="relative overflow-hidden rounded-xl mx-4 sm:mx-6">
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              className="w-full h-auto rounded-xl shadow-lg shadow-black/20 border border-white/5"
+            />
+            <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
+          </div>
+        </div>
+      );
+    }
     // Headers
-    if (line.startsWith("## ")) {
+    else if (line.startsWith("## ")) {
       elements.push(
         <h2 key={i} className="text-base font-display font-bold text-foreground mt-6 mb-3 flex items-center gap-2">
           <span className="w-1 h-5 bg-cyan-glow rounded-full" />
