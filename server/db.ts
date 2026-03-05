@@ -274,6 +274,44 @@ export async function completeLesson(userId: number, lessonId: string, courseId:
   return { alreadyCompleted: false };
 }
 
+// ========== ADMIN: USER MANAGEMENT ==========
+
+export async function getAllUsersWithAssessments() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const allUsers = await db.select().from(users).orderBy(asc(users.id));
+  const allAssessments = await db.select().from(assessmentResults).orderBy(asc(assessmentResults.userId));
+  const allProgress = await db.select().from(userProgress).orderBy(asc(userProgress.userId));
+
+  // Map assessments and progress by userId
+  const assessmentMap = new Map<number, typeof allAssessments[0]>();
+  for (const a of allAssessments) assessmentMap.set(a.userId, a);
+  const progressMap = new Map<number, typeof allProgress[0]>();
+  for (const p of allProgress) progressMap.set(p.userId, p);
+
+  return allUsers.map(u => ({
+    ...u,
+    assessment: assessmentMap.get(u.id) ?? null,
+    progress: progressMap.get(u.id) ?? null,
+  }));
+}
+
+export async function getAdminDashboardStats() {
+  const db = await getDb();
+  if (!db) return { totalUsers: 0, totalAssessments: 0, totalWithProgress: 0 };
+
+  const userCount = await db.select({ count: sql<number>`COUNT(*)` }).from(users);
+  const assessmentCount = await db.select({ count: sql<number>`COUNT(*)` }).from(assessmentResults);
+  const progressCount = await db.select({ count: sql<number>`COUNT(DISTINCT userId)` }).from(userProgress);
+
+  return {
+    totalUsers: userCount[0]?.count ?? 0,
+    totalAssessments: assessmentCount[0]?.count ?? 0,
+    totalWithProgress: progressCount[0]?.count ?? 0,
+  };
+}
+
 export async function getAcademyStats(userId: number) {
   const db = await getDb();
   if (!db) return null;

@@ -7,8 +7,18 @@ import {
   getAllPillars, getCoursesByPillar, getAllCourses, getCourseById,
   getLessonsByCourse, getLessonById, getUserLessonProgress,
   completeLesson, getAcademyStats,
+  getAllUsersWithAssessments, getAdminDashboardStats,
 } from "./db";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+
+// Admin-only procedure: requires user.role === 'admin'
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Admin access required' });
+  }
+  return next({ ctx });
+});
 
 export const appRouter = router({
   system: systemRouter,
@@ -58,12 +68,10 @@ export const appRouter = router({
 
   // ========== DEPTH ACADEMY ==========
   academy: router({
-    // Get all pillars
     pillars: publicProcedure.query(async () => {
       return getAllPillars();
     }),
 
-    // Get all courses (optionally filtered by pillar)
     courses: publicProcedure
       .input(z.object({ pillarId: z.string().optional() }).optional())
       .query(async ({ input }) => {
@@ -73,7 +81,6 @@ export const appRouter = router({
         return getAllCourses();
       }),
 
-    // Get single course with its lessons
     course: publicProcedure
       .input(z.object({ courseId: z.string() }))
       .query(async ({ input }) => {
@@ -82,21 +89,18 @@ export const appRouter = router({
         return { course, lessons };
       }),
 
-    // Get single lesson
     lesson: publicProcedure
       .input(z.object({ lessonId: z.string() }))
       .query(async ({ input }) => {
         return getLessonById(input.lessonId);
       }),
 
-    // Get user's lesson progress for a course (or all)
     userProgress: protectedProcedure
       .input(z.object({ courseId: z.string().optional() }).optional())
       .query(async ({ ctx, input }) => {
         return getUserLessonProgress(ctx.user.id, input?.courseId);
       }),
 
-    // Complete a lesson
     completeLesson: protectedProcedure
       .input(z.object({
         lessonId: z.string(),
@@ -108,9 +112,19 @@ export const appRouter = router({
         return result ?? { alreadyCompleted: false };
       }),
 
-    // Get user's academy stats (XP, level, streak)
     stats: protectedProcedure.query(async ({ ctx }) => {
       return getAcademyStats(ctx.user.id);
+    }),
+  }),
+
+  // ========== ADMIN DASHBOARD ==========
+  admin: router({
+    stats: adminProcedure.query(async () => {
+      return getAdminDashboardStats();
+    }),
+
+    users: adminProcedure.query(async () => {
+      return getAllUsersWithAssessments();
     }),
   }),
 });

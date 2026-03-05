@@ -35,6 +35,7 @@ import {
   PillarMindIcon,
   PillarKnowledgeIcon,
 } from "@/components/Illustrations";
+import { useAssessmentSync } from "@/hooks/useAssessmentSync";
 // Onboarding removed - quiz serves as first experience
 
 export default function Home() {
@@ -42,6 +43,8 @@ export default function Home() {
   // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
   let { user, loading, error, isAuthenticated, logout } = useAuth();
 
+  // Auto-sync assessment data from localStorage to cloud DB on login
+  useAssessmentSync(isAuthenticated);
 
   const [, navigate] = useLocation();
   const { progress, programs, getTodayRecord, kegelPrograms } = useExercise();

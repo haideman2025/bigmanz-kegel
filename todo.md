@@ -81,3 +81,9 @@
 - [ ] Personalization engine based on assessment results
 - [x] Integration with existing BottomNav navigation (Learn tab → Academy)
 - [ ] Achievement/badge system
+
+## Assessment Data Management
+- [x] Audit: check if assessment data syncs from localStorage to DB on registration
+- [x] Fix: ensure all quiz answers are saved to cloud DB when user registers (useAssessmentSync hook)
+- [x] Build admin dashboard to view/manage all user assessment data (/admin route)
+- [x] Show user demographics (age, conditions, goals) in admin view

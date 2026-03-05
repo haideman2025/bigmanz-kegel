@@ -16,6 +16,7 @@ import Shop from "./pages/Shop";
 import Assessment from "./pages/Assessment";
 import AssessmentResult from "./pages/AssessmentResult";
 import Settings from "./pages/Settings";
+import AdminDashboard from "./pages/AdminDashboard";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./pages/Assessment";
 
@@ -71,6 +72,7 @@ function Router() {
       
       <Route path="/shop" component={withAuth(Shop)} />
       <Route path="/settings" component={withAuth(Settings)} />
+      <Route path="/admin" component={withAuth(AdminDashboard)} />
 
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

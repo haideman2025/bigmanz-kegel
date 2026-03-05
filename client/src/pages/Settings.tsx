@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { useExercise } from "@/contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./Assessment";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { LayoutDashboard } from "lucide-react";
 
 const NOTIF_KEY = "bigmanz_notifications";
 const REMINDER_KEY = "bigmanz_reminder_time";
@@ -42,6 +44,7 @@ function saveNotifPrefs(prefs: { sound: boolean; vibration: boolean; reminders: 
 
 export default function Settings() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const { progress, resetProgress } = useExercise();
   const assessed = hasCompletedAssessment();
   const [notifPrefs, setNotifPrefs] = useState(loadNotifPrefs);
@@ -119,6 +122,41 @@ export default function Settings() {
           </div>
         </motion.div>
       </div>
+
+      {/* Admin Dashboard Link (admin only) */}
+      {user?.role === "admin" && (
+        <div className="px-4 mb-4">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.02 }}
+          >
+            <button
+              onClick={() => navigate("/admin")}
+              className="w-full rounded-2xl p-4 flex items-center gap-3 text-left"
+              style={{
+                background: "linear-gradient(135deg, oklch(0.75 0.15 55 / 0.08), oklch(0.13 0.025 240))",
+                border: "1px solid oklch(0.75 0.15 55 / 0.2)",
+              }}
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: "oklch(0.75 0.15 55 / 0.1)",
+                  border: "1px solid oklch(0.75 0.15 55 / 0.2)",
+                }}
+              >
+                <LayoutDashboard className="w-5 h-5" style={{ color: "oklch(0.75 0.15 55)" }} />
+              </div>
+              <div className="flex-1">
+                <p className="text-foreground text-[13px] font-semibold font-display">Admin Dashboard</p>
+                <p className="text-muted-foreground text-[11px]">Quản lý người dùng & dữ liệu khảo sát</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            </button>
+          </motion.div>
+        </div>
+      )}
 
       {/* Notification Preferences */}
       <div className="px-4 mb-4">
