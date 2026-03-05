@@ -1,0 +1,175 @@
+{
+  "query": "SELECT c.id, c.pillarId, c.nameVi, c.nameEn, c.description, c.difficulty, p.nameVi as pillarName, p.icon, p.color FROM academy_courses c JOIN academy_pillars p ON c.pillarId = p.id ORDER BY p.sortOrder, c.sortOrder;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT c.id, c.pillarId, c.nameVi, c.nameEn, c.description, c.difficulty, p.nameVi as pillarName, p.icon, p.color FROM academy_courses c JOIN academy_pillars p ON c.pillarId = p.id ORDER BY p.sortOrder, c.sortOrder;",
+  "rows": [
+    {
+      "id": "body-kegel-basic",
+      "pillarId": "body",
+      "nameVi": "Kegel Cơ Bản",
+      "nameEn": "Basic Kegel",
+      "description": "Nền tảng tập Kegel đúng cách cho người mới bắt đầu. Học cách nhận diện và kiểm soát cơ sàn chậu.",
+      "difficulty": "beginner",
+      "pillarName": "THÂN",
+      "icon": "Dumbbell",
+      "color": "oklch(0.72 0.15 195)"
+    },
+    {
+      "id": "body-kegel-advanced",
+      "pillarId": "body",
+      "nameVi": "Kegel Nâng Cao",
+      "nameEn": "Advanced Kegel",
+      "description": "Kỹ thuật Kegel nâng cao kết hợp hơi thở, tải trọng và isolated muscle training.",
+      "difficulty": "intermediate",
+      "pillarName": "THÂN",
+      "icon": "Dumbbell",
+      "color": "oklch(0.72 0.15 195)"
+    },
+    {
+      "id": "body-fitness",
+      "pillarId": "body",
+      "nameVi": "Thể Lực Sinh Lý",
+      "nameEn": "Sexual Fitness",
+      "description": "Cardio, yoga và bài tập core tối ưu cho sức khỏe sinh lý và tuần hoàn máu vùng chậu.",
+      "difficulty": "intermediate",
+      "pillarName": "THÂN",
+      "icon": "Dumbbell",
+      "color": "oklch(0.72 0.15 195)"
+    },
+    {
+      "id": "mind-eq",
+      "pillarId": "mind",
+      "nameVi": "Trí Tuệ Cảm Xúc",
+      "nameEn": "Emotional Intelligence",
+      "description": "Phát triển EQ cho đàn ông: lắng nghe, giao tiếp, xử lý xung đột trong mối quan hệ.",
+      "difficulty": "beginner",
+      "pillarName": "TÂM",
+      "icon": "Brain",
+      "color": "oklch(0.75 0.15 280)"
+    },
+    {
+      "id": "mind-sexual-psychology",
+      "pillarId": "mind",
+      "nameVi": "Tâm Lý Tình Dục",
+      "nameEn": "Sexual Psychology",
+      "description": "Vượt qua lo âu hiệu suất, xây dựng tự tin trong phòng ngủ, mindfulness tình dục.",
+      "difficulty": "intermediate",
+      "pillarName": "TÂM",
+      "icon": "Brain",
+      "color": "oklch(0.75 0.15 280)"
+    },
+    {
+      "id": "mind-connection",
+      "pillarId": "mind",
+      "nameVi": "Kết Nối Sâu",
+      "nameEn": "Deep Connection",
+      "description": "Nghệ thuật tạo intimacy, foreplay tâm lý, duy trì passion trong mối quan hệ dài hạn.",
+      "difficulty": "advanced",
+      "pillarName": "TÂM",
+      "icon": "Brain",
+      "color": "oklch(0.75 0.15 280)"
+    },
+    {
+      "id": "knowledge-anatomy",
+      "pillarId": "knowledge",
+      "nameVi": "Giải Phẫu & Sinh Lý Nam",
+      "nameEn": "Male Anatomy",
+      "description": "Hiểu đúng về cơ thể nam giới: hệ sinh sản, hormone, cơ chế cương dương & xuất tinh.",
+      "difficulty": "beginner",
+      "pillarName": "TRÍ",
+      "icon": "BookOpen",
+      "color": "oklch(0.80 0.12 80)"
+    },
+    {
+      "id": "knowledge-skills",
+      "pillarId": "knowledge",
+      "nameVi": "Kỹ Năng Phòng The",
+      "nameEn": "Intimate Skills",
+      "description": "Kỹ thuật kiểm soát, đa dạng tư thế, kích thích đối tác, kéo dài thời gian.",
+      "difficulty": "intermediate",
+      "pillarName": "TRÍ",
+      "icon": "BookOpen",
+      "color": "oklch(0.80 0.12 80)"
+    },
+    {
+      "id": "knowledge-reproductive",
+      "pillarId": "knowledge",
+      "nameVi": "Sức Khỏe Sinh Sản",
+      "nameEn": "Reproductive Health",
+      "description": "Chất lượng tinh trùng, khả năng sinh sản, STI prevention, khi nào cần khám nam khoa.",
+      "difficulty": "beginner",
+      "pillarName": "TRÍ",
+      "icon": "BookOpen",
+      "color": "oklch(0.80 0.12 80)"
+    },
+    {
+      "id": "energy-basics",
+      "pillarId": "energy",
+      "nameVi": "Năng Lượng Tình Dục",
+      "nameEn": "Sexual Energy 101",
+      "description": "Hiểu và kiểm soát năng lượng tình dục: hơi thở, chi, microcosmic orbit.",
+      "difficulty": "beginner",
+      "pillarName": "KHÍ",
+      "icon": "Flame",
+      "color": "oklch(0.65 0.18 20)"
+    },
+    {
+      "id": "energy-retention",
+      "pillarId": "energy",
+      "nameVi": "Kiểm Soát Xuất Tinh",
+      "nameEn": "Ejaculation Mastery",
+      "description": "Semen retention, non-ejaculatory orgasm, edging mastery, Cool Draw & Big Draw technique.",
+      "difficulty": "advanced",
+      "pillarName": "KHÍ",
+      "icon": "Flame",
+      "color": "oklch(0.65 0.18 20)"
+    },
+    {
+      "id": "energy-meditation",
+      "pillarId": "energy",
+      "nameVi": "Thiền Định & Mindfulness",
+      "nameEn": "Sexual Meditation",
+      "description": "Body scan, sensate focus, tantric breathing, present-moment awareness trong intimacy.",
+      "difficulty": "intermediate",
+      "pillarName": "KHÍ",
+      "icon": "Flame",
+      "color": "oklch(0.65 0.18 20)"
+    },
+    {
+      "id": "lifestyle-presence",
+      "pillarId": "lifestyle",
+      "nameVi": "Phong Thái Đàn Ông",
+      "nameEn": "Masculine Presence",
+      "description": "Body language, giọng nói, sự tự tin, phong cách và social dynamics.",
+      "difficulty": "beginner",
+      "pillarName": "ĐẠO",
+      "icon": "Crown",
+      "color": "oklch(0.70 0.10 150)"
+    },
+    {
+      "id": "lifestyle-attraction",
+      "pillarId": "lifestyle",
+      "nameVi": "Nghệ Thuật Hấp Dẫn",
+      "nameEn": "Art of Attraction",
+      "description": "Authentic attraction, hiểu tâm lý nữ, flirting, xây dựng kết nối thật sự.",
+      "difficulty": "intermediate",
+      "pillarName": "ĐẠO",
+      "icon": "Crown",
+      "color": "oklch(0.70 0.10 150)"
+    },
+    {
+      "id": "lifestyle-optimize",
+      "pillarId": "lifestyle",
+      "nameVi": "Lối Sống Tối Ưu",
+      "nameEn": "Optimized Lifestyle",
+      "description": "Giấc ngủ, stress management, digital detox, dinh dưỡng & supplement cho nam giới.",
+      "difficulty": "beginner",
+      "pillarName": "ĐẠO",
+      "icon": "Crown",
+      "color": "oklch(0.70 0.10 150)"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tpillarId\tnameVi\tnameEn\tdescription\tdifficulty\tpillarName\ticon\tcolor\nbody-kegel-basic\tbody\tKegel Cơ Bản\tBasic Kegel\tNền tảng tập Kegel đúng cách cho người mới bắt đầu. Học cách nhận diện và kiểm soát cơ sàn chậu.\tbeginner\tTHÂN\tDumbbell\toklch(0.72 0.15 195)\nbody-kegel-advanced\tbody\tKegel Nâng Cao\tAdvanced Kegel\tKỹ thuật Kegel nâng cao kết hợp hơi thở, tải trọng và isolated muscle training.\tintermediate\tTHÂN\tDumbbell\toklch(0.72 0.15 195)\nbody-fitness\tbody\tThể Lực Sinh Lý\tSexual Fitness\tCardio, yoga và bài tập core tối ưu cho sức khỏe sinh lý và tuần hoàn máu vùng chậu.\tintermediate\tTHÂN\tDumbbell\toklch(0.72 0.15 195)\nmind-eq\tmind\tTrí Tuệ Cảm Xúc\tEmotional Intelligence\tPhát triển EQ cho đàn ông: lắng nghe, giao tiếp, xử lý xung đột trong mối quan hệ.\tbeginner\tTÂM\tBrain\toklch(0.75 0.15 280)\nmind-sexual-psychology\tmind\tTâm Lý Tình Dục\tSexual Psychology\tVượt qua lo âu hiệu suất, xây dựng tự tin trong phòng ngủ, mindfulness tình dục.\tintermediate\tTÂM\tBrain\toklch(0.75 0.15 280)\nmind-connection\tmind\tKết Nối Sâu\tDeep Connection\tNghệ thuật tạo intimacy, foreplay tâm lý, duy trì passion trong mối quan hệ dài hạn.\tadvanced\tTÂM\tBrain\toklch(0.75 0.15 280)\nknowledge-anatomy\tknowledge\tGiải Phẫu & Sinh Lý Nam\tMale Anatomy\tHiểu đúng về cơ thể nam giới: hệ sinh sản, hormone, cơ chế cương dương & xuất tinh.\tbeginner\tTRÍ\tBookOpen\toklch(0.80 0.12 80)\nknowledge-skills\tknowledge\tKỹ Năng Phòng The\tIntimate Skills\tKỹ thuật kiểm soát, đa dạng tư thế, kích thích đối tác, kéo dài thời gian.\tintermediate\tTRÍ\tBookOpen\toklch(0.80 0.12 80)\nknowledge-reproductive\tknowledge\tSức Khỏe Sinh Sản\tReproductive Health\tChất lượng tinh trùng, khả năng sinh sản, STI prevention, khi nào cần khám nam khoa.\tbeginner\tTRÍ\tBookOpen\toklch(0.80 0.12 80)\nenergy-basics\tenergy\tNăng Lượng Tình Dục\tSexual Energy 101\tHiểu và kiểm soát năng lượng tình dục: hơi thở, chi, microcosmic orbit.\tbeginner\tKHÍ\tFlame\toklch(0.65 0.18 20)\nenergy-retention\tenergy\tKiểm Soát Xuất Tinh\tEjaculation Mastery\tSemen retention, non-ejaculatory orgasm, edging mastery, Cool Draw & Big Draw technique.\tadvanced\tKHÍ\tFlame\toklch(0.65 0.18 20)\nenergy-meditation\tenergy\tThiền Định & Mindfulness\tSexual Meditation\tBody scan, sensate focus, tantric breathing, present-moment awareness trong intimacy.\tintermediate\tKHÍ\tFlame\toklch(0.65 0.18 20)\nlifestyle-presence\tlifestyle\tPhong Thái Đàn Ông\tMasculine Presence\tBody language, giọng nói, sự tự tin, phong cách và social dynamics.\tbeginner\tĐẠO\tCrown\toklch(0.70 0.10 150)\nlifestyle-attraction\tlifestyle\tNghệ Thuật Hấp Dẫn\tArt of Attraction\tAuthentic attraction, hiểu tâm lý nữ, flirting, xây dựng kết nối thật sự.\tintermediate\tĐẠO\tCrown\toklch(0.70 0.10 150)\nlifestyle-optimize\tlifestyle\tLối Sống Tối Ưu\tOptimized Lifestyle\tGiấc ngủ, stress management, digital detox, dinh dưỡng & supplement cho nam giới.\tbeginner\tĐẠO\tCrown\toklch(0.70 0.10 150)\n",
+  "stderr": "",
+  "execution_time_ms": 1632
+}

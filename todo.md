@@ -87,3 +87,10 @@
 - [x] Fix: ensure all quiz answers are saved to cloud DB when user registers (useAssessmentSync hook)
 - [x] Build admin dashboard to view/manage all user assessment data (/admin route)
 - [x] Show user demographics (age, conditions, goals) in admin view
+
+## Course Illustration Images
+- [x] Generate cover images for all 15 courses across 5 pillars
+- [x] Upload images to CDN
+- [x] Add image URLs to course database records
+- [x] Update Academy UI to display course cover images
+- [x] Update Course Detail page with hero images

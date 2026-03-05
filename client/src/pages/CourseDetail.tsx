@@ -1,5 +1,5 @@
 /**
- * Course Detail — Shows course info and lesson list
+ * Course Detail — Shows course info with hero image and lesson list
  */
 import { useMemo } from "react";
 import { useLocation, useParams } from "wouter";
@@ -69,42 +69,84 @@ export default function CourseDetail() {
 
   return (
     <div className="min-h-screen bg-background pb-8">
-      {/* Header */}
-      <div className="relative px-4 pt-4 pb-6">
-        <button
-          onClick={() => navigate("/learn")}
-          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-xs">Quay lại</span>
-        </button>
-
-        <div className="flex items-start gap-3">
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
-            }}
+      {/* Hero Image Header */}
+      {course.imageUrl ? (
+        <div className="relative w-full aspect-[16/9] overflow-hidden">
+          <img
+            src={course.imageUrl}
+            alt={course.nameVi}
+            className="w-full h-full object-cover"
+          />
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+          
+          {/* Back button */}
+          <button
+            onClick={() => navigate("/learn")}
+            className="absolute top-4 left-4 flex items-center gap-1 text-white/90 hover:text-white transition-colors bg-black/30 backdrop-blur-sm rounded-full px-3 py-1.5"
           >
-            <Icon className="w-6 h-6" style={{ color: pillar?.color }} />
-          </div>
-          <div>
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-xs font-medium">Quay lại</span>
+          </button>
+
+          {/* Course title on image */}
+          <div className="absolute bottom-0 left-0 right-0 p-4">
             <span
-              className="text-[10px] font-medium px-2 py-0.5 rounded-full inline-block mb-1"
+              className="text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 mb-2"
               style={{
-                backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
-                color: pillar?.color,
+                backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 30%, rgba(0,0,0,0.5))`,
+                color: "white",
               }}
             >
+              <Icon className="w-3 h-3" />
               {pillar?.nameVi} — {pillar?.nameEn}
             </span>
-            <h1 className="text-lg font-display font-bold text-foreground">
+            <h1 className="text-xl font-display font-bold text-white drop-shadow-lg">
               {course.nameVi}
             </h1>
           </div>
         </div>
+      ) : (
+        /* Fallback header without image */
+        <div className="relative px-4 pt-4 pb-6">
+          <button
+            onClick={() => navigate("/learn")}
+            className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors mb-4"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-xs">Quay lại</span>
+          </button>
 
-        <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+          <div className="flex items-start gap-3">
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
+              }}
+            >
+              <Icon className="w-6 h-6" style={{ color: pillar?.color }} />
+            </div>
+            <div>
+              <span
+                className="text-[10px] font-medium px-2 py-0.5 rounded-full inline-block mb-1"
+                style={{
+                  backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
+                  color: pillar?.color,
+                }}
+              >
+                {pillar?.nameVi} — {pillar?.nameEn}
+              </span>
+              <h1 className="text-lg font-display font-bold text-foreground">
+                {course.nameVi}
+              </h1>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Course Info Section */}
+      <div className="px-4 mt-4">
+        <p className="text-xs text-muted-foreground leading-relaxed">
           {course.description}
         </p>
 
@@ -153,7 +195,7 @@ export default function CourseDetail() {
       </div>
 
       {/* Lesson List */}
-      <div className="px-4 space-y-2">
+      <div className="px-4 mt-6 space-y-2">
         <h2 className="text-sm font-display font-semibold text-foreground mb-3">
           Nội dung khóa học
         </h2>

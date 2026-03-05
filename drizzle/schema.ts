@@ -79,6 +79,7 @@ export const academyCourses = mysqlTable("academy_courses", {
   xpReward: int("xpReward").notNull().default(100),
   sortOrder: int("sortOrder").notNull().default(0),
   expertSource: text("expertSource"), // which experts inspired this course
+  imageUrl: text("imageUrl"), // CDN URL for course cover image
 });
 
 export type AcademyCourse = typeof academyCourses.$inferSelect;

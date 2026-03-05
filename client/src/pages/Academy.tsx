@@ -1,6 +1,6 @@
 /**
  * DEPTH ACADEMY — Main learning hub
- * Shows 5 pillars, user stats, and course library
+ * Shows 5 pillars, user stats, and course library with cover images
  */
 import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
@@ -204,7 +204,7 @@ export default function Academy() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="space-y-2.5"
+            className="space-y-3"
           >
             {filteredCourses.map((course, i) => {
               const pillar = pillars.find(p => p.id === course.pillarId);
@@ -221,40 +221,76 @@ export default function Academy() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={() => navigate(`/academy/course/${course.id}`)}
-                  className="bg-card/60 backdrop-blur-sm rounded-xl p-4 border border-border/50 active:scale-[0.98] transition-transform cursor-pointer"
+                  className="group rounded-xl overflow-hidden border border-border/50 active:scale-[0.98] transition-transform cursor-pointer bg-card/60 backdrop-blur-sm"
                 >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                      style={{
-                        backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
-                      }}
-                    >
-                      <Icon className="w-5 h-5" style={{ color: pillar?.color }} />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
+                  {/* Course Cover Image */}
+                  {course.imageUrl ? (
+                    <div className="relative w-full aspect-[16/8] overflow-hidden">
+                      <img
+                        src={course.imageUrl}
+                        alt={course.nameVi}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      {/* Gradient overlay for readability */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                      
+                      {/* Pillar badge on image */}
+                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                         <span
-                          className="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+                          className="text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm flex items-center gap-1"
                           style={{
-                            backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 15%, transparent)`,
-                            color: pillar?.color,
+                            backgroundColor: `color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 30%, rgba(0,0,0,0.5))`,
+                            color: "white",
                           }}
                         >
+                          <Icon className="w-2.5 h-2.5" />
                           {pillar?.nameVi}
                         </span>
-                        <span className={`text-[10px] ${diff.color}`}>{diff.label}</span>
+                        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full backdrop-blur-sm bg-black/40 ${diff.color}`}>
+                          {diff.label}
+                        </span>
                       </div>
 
-                      <h3 className="text-sm font-display font-semibold text-foreground truncate">
-                        {course.nameVi}
-                      </h3>
-                      <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
-                        {course.description}
-                      </p>
+                      {/* Completion badge */}
+                      {isComplete && (
+                        <div className="absolute top-2.5 right-2.5 bg-[oklch(0.72_0.18_150/0.9)] text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
+                          Hoàn thành ✓
+                        </div>
+                      )}
 
-                      <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
+                      {/* Title overlay on image */}
+                      <div className="absolute bottom-0 left-0 right-0 p-3">
+                        <h3 className="text-sm font-display font-bold text-white drop-shadow-lg">
+                          {course.nameVi}
+                        </h3>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Fallback: icon-based header if no image */
+                    <div
+                      className="relative w-full h-20 flex items-center justify-center"
+                      style={{
+                        background: `linear-gradient(135deg, color-mix(in oklch, ${pillar?.color || "oklch(0.72 0.15 195)"} 20%, var(--card)), var(--card))`,
+                      }}
+                    >
+                      <Icon className="w-10 h-10 opacity-20" style={{ color: pillar?.color }} />
+                      <div className="absolute bottom-0 left-0 right-0 p-3">
+                        <h3 className="text-sm font-display font-bold text-foreground">
+                          {course.nameVi}
+                        </h3>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Course Info */}
+                  <div className="p-3">
+                    <p className="text-[11px] text-muted-foreground line-clamp-2">
+                      {course.description}
+                    </p>
+
+                    <div className="flex items-center justify-between mt-2.5">
+                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {course.durationDays} ngày
@@ -264,32 +300,31 @@ export default function Academy() {
                           {course.totalLessons} bài
                         </span>
                         <span className="flex items-center gap-1">
-                          <Zap className="w-3 h-3" />
+                          <Zap className="w-3 h-3 text-yellow-400" />
                           {course.xpReward} XP
                         </span>
                       </div>
-
-                      {/* Progress bar */}
-                      {completed > 0 && (
-                        <div className="mt-2">
-                          <div className="h-1 bg-muted rounded-full overflow-hidden">
-                            <div
-                              className="h-full rounded-full transition-all duration-500"
-                              style={{
-                                width: `${progress}%`,
-                                backgroundColor: isComplete ? "oklch(0.72 0.18 150)" : pillar?.color || "oklch(0.72 0.15 195)",
-                              }}
-                            />
-                          </div>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">
-                            {isComplete ? "Hoàn thành" : `${completed}/${course.totalLessons} bài`}
-                            {isComplete && " ✓"}
-                          </p>
-                        </div>
-                      )}
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </div>
 
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 mt-2" />
+                    {/* Progress bar */}
+                    {completed > 0 && (
+                      <div className="mt-2">
+                        <div className="h-1 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${progress}%`,
+                              backgroundColor: isComplete ? "oklch(0.72 0.18 150)" : pillar?.color || "oklch(0.72 0.15 195)",
+                            }}
+                          />
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          {isComplete ? "Hoàn thành" : `${completed}/${course.totalLessons} bài`}
+                          {isComplete && " ✓"}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               );
