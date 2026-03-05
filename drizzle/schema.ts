@@ -98,6 +98,7 @@ export const academyLessons = mysqlTable("academy_lessons", {
   xpReward: int("xpReward").notNull().default(50),
   exerciseType: mysqlEnum("exerciseType", ["read", "practice", "reflect", "challenge"]).default("read"),
   practiceInstructions: text("practiceInstructions"), // optional practice steps
+  imageUrl: text("imageUrl"), // CDN URL for lesson hero image
 });
 
 export type AcademyLesson = typeof academyLessons.$inferSelect;

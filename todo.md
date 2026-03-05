@@ -94,3 +94,10 @@
 - [x] Add image URLs to course database records
 - [x] Update Academy UI to display course cover images
 - [x] Update Course Detail page with hero images
+
+## Lesson Illustration Images (Visual Storytelling)
+- [x] Generate hero images for all 23 lessons across 15 courses
+- [x] Upload all 23 lesson images to CDN
+- [x] Add imageUrl column to academy_lessons table
+- [x] Store image URLs in database for each lesson (23/23 updated)
+- [x] Update LessonViewer UI with landing-page style hero images

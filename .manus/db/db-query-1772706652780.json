@@ -1,0 +1,240 @@
+{
+  "query": "SELECT l.id, l.titleVi, l.dayNumber, l.exerciseType, c.nameVi as courseName, c.id as courseId, p.nameVi as pillarName, p.nameEn as pillarEn FROM academy_lessons l JOIN academy_courses c ON l.courseId = c.id JOIN academy_pillars p ON c.pillarId = p.id ORDER BY p.sortOrder, c.sortOrder, l.dayNumber;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT l.id, l.titleVi, l.dayNumber, l.exerciseType, c.nameVi as courseName, c.id as courseId, p.nameVi as pillarName, p.nameEn as pillarEn FROM academy_lessons l JOIN academy_courses c ON l.courseId = c.id JOIN academy_pillars p ON c.pillarId = p.id ORDER BY p.sortOrder, c.sortOrder, l.dayNumber;",
+  "rows": [
+    {
+      "id": "body-kegel-basic-1",
+      "titleVi": "Hiểu cơ sàn chậu nam giới",
+      "dayNumber": "1",
+      "exerciseType": "read",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-2",
+      "titleVi": "Tìm đúng cơ PC",
+      "dayNumber": "2",
+      "exerciseType": "practice",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-3",
+      "titleVi": "Kegel cơ bản — Co & Thả",
+      "dayNumber": "3",
+      "exerciseType": "practice",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-4",
+      "titleVi": "Kegel nhanh vs Kegel chậm",
+      "dayNumber": "4",
+      "exerciseType": "read",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-5",
+      "titleVi": "Reverse Kegel — Bí quyết thư giãn",
+      "dayNumber": "5",
+      "exerciseType": "practice",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-6",
+      "titleVi": "Kegel trong sinh hoạt hàng ngày",
+      "dayNumber": "6",
+      "exerciseType": "reflect",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "body-kegel-basic-7",
+      "titleVi": "Đánh giá tuần 1 & Kế hoạch tiếp theo",
+      "dayNumber": "7",
+      "exerciseType": "challenge",
+      "courseName": "Kegel Cơ Bản",
+      "courseId": "body-kegel-basic",
+      "pillarName": "THÂN",
+      "pillarEn": "Body Mastery"
+    },
+    {
+      "id": "mind-eq-1",
+      "titleVi": "Hiểu cảm xúc nam giới",
+      "dayNumber": "1",
+      "exerciseType": "read",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-2",
+      "titleVi": "4 Kỵ Sĩ Hủy Diệt Mối Quan Hệ",
+      "dayNumber": "2",
+      "exerciseType": "read",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-3",
+      "titleVi": "Lắng nghe chủ động",
+      "dayNumber": "3",
+      "exerciseType": "practice",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-4",
+      "titleVi": "Ngôn ngữ tình yêu",
+      "dayNumber": "4",
+      "exerciseType": "reflect",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-5",
+      "titleVi": "Giao tiếp phi bạo lực",
+      "dayNumber": "5",
+      "exerciseType": "practice",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-6",
+      "titleVi": "Bids for Connection",
+      "dayNumber": "6",
+      "exerciseType": "read",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "mind-eq-7",
+      "titleVi": "Xây dựng Sound Relationship House",
+      "dayNumber": "7",
+      "exerciseType": "challenge",
+      "courseName": "Trí Tuệ Cảm Xúc",
+      "courseId": "mind-eq",
+      "pillarName": "TÂM",
+      "pillarEn": "Mind Mastery"
+    },
+    {
+      "id": "knowledge-skills-1",
+      "titleVi": "Chu kỳ phản ứng tình dục",
+      "dayNumber": "1",
+      "exerciseType": "read",
+      "courseName": "Kỹ Năng Phòng The",
+      "courseId": "knowledge-skills",
+      "pillarName": "TRÍ",
+      "pillarEn": "Knowledge"
+    },
+    {
+      "id": "knowledge-skills-2",
+      "titleVi": "Foreplay — Nghệ thuật khởi đầu",
+      "dayNumber": "2",
+      "exerciseType": "read",
+      "courseName": "Kỹ Năng Phòng The",
+      "courseId": "knowledge-skills",
+      "pillarName": "TRÍ",
+      "pillarEn": "Knowledge"
+    },
+    {
+      "id": "knowledge-skills-3",
+      "titleVi": "Kỹ thuật kiểm soát xuất tinh",
+      "dayNumber": "3",
+      "exerciseType": "practice",
+      "courseName": "Kỹ Năng Phòng The",
+      "courseId": "knowledge-skills",
+      "pillarName": "TRÍ",
+      "pillarEn": "Knowledge"
+    },
+    {
+      "id": "energy-basics-1",
+      "titleVi": "Hiểu về năng lượng tình dục",
+      "dayNumber": "1",
+      "exerciseType": "read",
+      "courseName": "Năng Lượng Tình Dục",
+      "courseId": "energy-basics",
+      "pillarName": "KHÍ",
+      "pillarEn": "Energy"
+    },
+    {
+      "id": "energy-basics-2",
+      "titleVi": "Hơi thở năng lượng",
+      "dayNumber": "2",
+      "exerciseType": "practice",
+      "courseName": "Năng Lượng Tình Dục",
+      "courseId": "energy-basics",
+      "pillarName": "KHÍ",
+      "pillarEn": "Energy"
+    },
+    {
+      "id": "energy-basics-3",
+      "titleVi": "Microcosmic Orbit cơ bản",
+      "dayNumber": "3",
+      "exerciseType": "practice",
+      "courseName": "Năng Lượng Tình Dục",
+      "courseId": "energy-basics",
+      "pillarName": "KHÍ",
+      "pillarEn": "Energy"
+    },
+    {
+      "id": "lifestyle-presence-1",
+      "titleVi": "Body Language & Presence",
+      "dayNumber": "1",
+      "exerciseType": "read",
+      "courseName": "Phong Thái Đàn Ông",
+      "courseId": "lifestyle-presence",
+      "pillarName": "ĐẠO",
+      "pillarEn": "Lifestyle"
+    },
+    {
+      "id": "lifestyle-presence-2",
+      "titleVi": "Xây dựng sự tự tin thật sự",
+      "dayNumber": "2",
+      "exerciseType": "reflect",
+      "courseName": "Phong Thái Đàn Ông",
+      "courseId": "lifestyle-presence",
+      "pillarName": "ĐẠO",
+      "pillarEn": "Lifestyle"
+    },
+    {
+      "id": "lifestyle-presence-3",
+      "titleVi": "Social Dynamics cơ bản",
+      "dayNumber": "3",
+      "exerciseType": "practice",
+      "courseName": "Phong Thái Đàn Ông",
+      "courseId": "lifestyle-presence",
+      "pillarName": "ĐẠO",
+      "pillarEn": "Lifestyle"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitleVi\tdayNumber\texerciseType\tcourseName\tcourseId\tpillarName\tpillarEn\nbody-kegel-basic-1\tHiểu cơ sàn chậu nam giới\t1\tread\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-2\tTìm đúng cơ PC\t2\tpractice\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-3\tKegel cơ bản — Co & Thả\t3\tpractice\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-4\tKegel nhanh vs Kegel chậm\t4\tread\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-5\tReverse Kegel — Bí quyết thư giãn\t5\tpractice\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-6\tKegel trong sinh hoạt hàng ngày\t6\treflect\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nbody-kegel-basic-7\tĐánh giá tuần 1 & Kế hoạch tiếp theo\t7\tchallenge\tKegel Cơ Bản\tbody-kegel-basic\tTHÂN\tBody Mastery\nmind-eq-1\tHiểu cảm xúc nam giới\t1\tread\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-2\t4 Kỵ Sĩ Hủy Diệt Mối Quan Hệ\t2\tread\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-3\tLắng nghe chủ động\t3\tpractice\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-4\tNgôn ngữ tình yêu\t4\treflect\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-5\tGiao tiếp phi bạo lực\t5\tpractice\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-6\tBids for Connection\t6\tread\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nmind-eq-7\tXây dựng Sound Relationship House\t7\tchallenge\tTrí Tuệ Cảm Xúc\tmind-eq\tTÂM\tMind Mastery\nknowledge-skills-1\tChu kỳ phản ứng tình dục\t1\tread\tKỹ Năng Phòng The\tknowledge-skills\tTRÍ\tKnowledge\nknowledge-skills-2\tForeplay — Nghệ thuật khởi đầu\t2\tread\tKỹ Năng Phòng The\tknowledge-skills\tTRÍ\tKnowledge\nknowledge-skills-3\tKỹ thuật kiểm soát xuất tinh\t3\tpractice\tKỹ Năng Phòng The\tknowledge-skills\tTRÍ\tKnowledge\nenergy-basics-1\tHiểu về năng lượng tình dục\t1\tread\tNăng Lượng Tình Dục\tenergy-basics\tKHÍ\tEnergy\nenergy-basics-2\tHơi thở năng lượng\t2\tpractice\tNăng Lượng Tình Dục\tenergy-basics\tKHÍ\tEnergy\nenergy-basics-3\tMicrocosmic Orbit cơ bản\t3\tpractice\tNăng Lượng Tình Dục\tenergy-basics\tKHÍ\tEnergy\nlifestyle-presence-1\tBody Language & Presence\t1\tread\tPhong Thái Đàn Ông\tlifestyle-presence\tĐẠO\tLifestyle\nlifestyle-presence-2\tXây dựng sự tự tin thật sự\t2\treflect\tPhong Thái Đàn Ông\tlifestyle-presence\tĐẠO\tLifestyle\nlifestyle-presence-3\tSocial Dynamics cơ bản\t3\tpractice\tPhong Thái Đàn Ông\tlifestyle-presence\tĐẠO\tLifestyle\n",
+  "stderr": "",
+  "execution_time_ms": 1564
+}

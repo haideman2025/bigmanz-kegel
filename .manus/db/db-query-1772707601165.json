@@ -1,0 +1,14 @@
+{
+  "query": "SELECT id, imageUrl FROM academy_lessons WHERE id = 'body-kegel-basic-1' LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT id, imageUrl FROM academy_lessons WHERE id = 'body-kegel-basic-1' LIMIT 1;",
+  "rows": [
+    {
+      "id": "body-kegel-basic-1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/body-kegel-basic-1_517effd3.png"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\timageUrl\nbody-kegel-basic-1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/body-kegel-basic-1_517effd3.png\n",
+  "stderr": "",
+  "execution_time_ms": 1684
+}

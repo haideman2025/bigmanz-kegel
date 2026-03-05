@@ -1,0 +1,90 @@
+{
+  "query": "DESCRIBE academy_lessons;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute DESCRIBE academy_lessons;",
+  "rows": [
+    {
+      "Field": "id",
+      "Type": "varchar(96)",
+      "Null": "NO",
+      "Key": "PRI",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "courseId",
+      "Type": "varchar(64)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "dayNumber",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "titleVi",
+      "Type": "varchar(200)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "titleEn",
+      "Type": "varchar(200)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "contentVi",
+      "Type": "text",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "readTimeMinutes",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "",
+      "Default": "5",
+      "Extra": ""
+    },
+    {
+      "Field": "xpReward",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "",
+      "Default": "50",
+      "Extra": ""
+    },
+    {
+      "Field": "exerciseType",
+      "Type": "enum('read','practice','reflect','challenge')",
+      "Null": "YES",
+      "Key": "",
+      "Default": "read",
+      "Extra": ""
+    },
+    {
+      "Field": "practiceInstructions",
+      "Type": "text",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nid\tvarchar(96)\tNO\tPRI\tNULL\t\ncourseId\tvarchar(64)\tNO\t\tNULL\t\ndayNumber\tint\tNO\t\tNULL\t\ntitleVi\tvarchar(200)\tNO\t\tNULL\t\ntitleEn\tvarchar(200)\tNO\t\tNULL\t\ncontentVi\ttext\tNO\t\tNULL\t\nreadTimeMinutes\tint\tNO\t\t5\t\nxpReward\tint\tNO\t\t50\t\nexerciseType\tenum('read','practice','reflect','challenge')\tYES\t\tread\t\npracticeInstructions\ttext\tYES\t\tNULL\t\n",
+  "stderr": "",
+  "execution_time_ms": 1554
+}

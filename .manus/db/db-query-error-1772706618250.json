@@ -1,0 +1,8 @@
+{
+  "query": "SELECT l.id, l.title_vi, l.day_number, l.exercise_type, c.name_vi as course_name, c.id as course_id, p.name_vi as pillar_name, p.name_en as pillar_en FROM academy_lessons l JOIN academy_courses c ON l.course_id = c.id JOIN academy_pillars p ON c.pillar_id = p.id ORDER BY p.sort_order, c.sort_order, l.day_number;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT l.id, l.title_vi, l.day_number, l.exercise_type, c.name_vi as course_name, c.id as course_id, p.name_vi as pillar_name, p.name_en as pillar_en FROM academy_lessons l JOIN academy_courses c ON l.course_id = c.id JOIN academy_pillars p ON c.pillar_id = p.id ORDER BY p.sort_order, c.sort_order, l.day_number;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'l.course_id' in 'on clause'"
+  ]
+}
