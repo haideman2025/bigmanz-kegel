@@ -50,3 +50,15 @@
 
 ## Bug Fix
 - [x] Fix: New users see login prompt instead of quiz when first accessing app
+
+## Logo & SEO Optimization
+- [x] Generate BIG MANZ logo for app (dark + light versions)
+- [x] Create favicon (16x16, 32x32, 180x180 apple-touch-icon)
+- [x] Create Open Graph image (1200x630) for social sharing
+- [x] Update index.html with proper meta tags (title, description, keywords)
+- [x] Add Open Graph and Twitter Card meta tags
+- [x] Add structured data (JSON-LD) for the app
+- [x] Update VITE_APP_TITLE and VITE_APP_LOGO (built-in - update via Settings UI)
+- [x] Add canonical URL pointing to app.bigmanz.vn
+- [x] Add robots.txt and sitemap
+- [x] Optimize all page titles and descriptions

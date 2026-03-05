@@ -1,0 +1,8 @@
+# BIG MANZ DEPTH TRAINING - robots.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /settings
+
+# Sitemap
+Sitemap: https://app.bigmanz.vn/sitemap.xml

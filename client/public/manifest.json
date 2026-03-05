@@ -1,12 +1,39 @@
 {
-  "name": "BIG MANZ Kegel Training",
-  "short_name": "Kegel Training",
-  "description": "Ứng dụng huấn luyện Kegel dành cho nam giới - BIG MANZ",
-  "start_url": "/",
+  "name": "BIG MANZ DEPTH TRAINING",
+  "short_name": "BIG MANZ",
+  "description": "Hệ thống tập luyện Kegel, thiền định và thể lực 12 tuần dành riêng cho nam giới Việt Nam. Cá nhân hóa theo thể trạng.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0A1628",
   "theme_color": "#0A1628",
   "orientation": "portrait",
-  "categories": ["health", "fitness"],
-  "lang": "vi"
+  "categories": ["health", "fitness", "medical"],
+  "lang": "vi",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/android-chrome-192x192_73fcc6b5.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/android-chrome-512x512_836bce77.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663384433292/9q6sMPn4hVotLCbp8FdcTT/og-image-5DA9jtVgQmiRFfBjXKstbR.png",
+      "sizes": "2752x1536",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "BIG MANZ DEPTH TRAINING - Trang chủ"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
 }
