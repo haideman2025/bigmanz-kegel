@@ -40,3 +40,10 @@
 - [ ] Email drip campaign integration
 - [ ] Referral tracking system
 - [ ] A/B testing for product recommendations
+
+## Flow Restructure - Quiz First
+- [x] New users land on Quiz immediately (no Home page first)
+- [x] Quiz → Results with training roadmap (public, no auth needed)
+- [x] After results, require registration/login to access full features
+- [x] Logged-in users who completed quiz go to Home directly
+- [x] Remove Onboarding from Home (quiz replaces it as first experience)

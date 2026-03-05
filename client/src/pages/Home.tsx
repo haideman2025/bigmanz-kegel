@@ -4,7 +4,6 @@
  * personalized coach, BIG MANZ product integration.
  * ALL ILLUSTRATIONS ARE INLINE SVG — NO CDN DEPENDENCIES
  */
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import {
@@ -33,14 +32,13 @@ import {
   PillarMindIcon,
   PillarKnowledgeIcon,
 } from "@/components/Illustrations";
-import Onboarding, { useOnboarding } from "@/components/Onboarding";
+// Onboarding removed - quiz serves as first experience
 
 export default function Home() {
   // The userAuth hooks provides authentication state
   // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
   let { user, loading, error, isAuthenticated, logout } = useAuth();
-  const { isOnboarded } = useOnboarding();
-  const [showOnboarding, setShowOnboarding] = useState(!isOnboarded && isAuthenticated);
+
 
   const [, navigate] = useLocation();
   const { progress, programs, getTodayRecord, kegelPrograms } = useExercise();
@@ -77,10 +75,6 @@ export default function Home() {
       navigate(`/training/${recommendedProgram.id}`);
     }
   };
-
-  if (showOnboarding) {
-    return <Onboarding userName={user?.name || undefined} onComplete={() => setShowOnboarding(false)} />;
-  }
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">

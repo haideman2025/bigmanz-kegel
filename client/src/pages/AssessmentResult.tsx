@@ -717,11 +717,31 @@ export default function AssessmentResult() {
               }}
             >
               <UserPlus className="w-4 h-4" />
-              Đăng ký miễn phí để bắt đầu
+              Đăng ký miễn phí — Nhận lộ trình tập luyện
               <ChevronRight className="w-4 h-4" />
             </motion.button>
-            <p className="text-center text-muted-foreground text-[10px] mt-3">
-              Tạo tài khoản miễn phí để mở khóa lộ trình cá nhân hóa
+
+            {/* Benefits reminder */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="mt-4 space-y-2"
+            >
+              {[
+                "Mở khóa lộ trình 12 tuần cá nhân hóa",
+                "Theo dõi tiến trình & thành tích hàng ngày",
+                "Hướng dẫn trực quan từng bài tập",
+              ].map((text, i) => (
+                <div key={i} className="flex items-center gap-2 justify-center">
+                  <CheckCircle2 className="w-3 h-3 flex-shrink-0" style={{ color: "oklch(0.72 0.15 195 / 0.6)" }} />
+                  <p className="text-[11px] text-foreground/50">{text}</p>
+                </div>
+              ))}
+            </motion.div>
+
+            <p className="text-center text-muted-foreground/40 text-[10px] mt-4">
+              Hoàn toàn miễn phí · Không yêu cầu thẻ tín dụng
             </p>
           </>
         )}

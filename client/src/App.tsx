@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthGate } from "./components/AuthGate";
@@ -15,6 +15,7 @@ import Assessment from "./pages/Assessment";
 import AssessmentResult from "./pages/AssessmentResult";
 import Settings from "./pages/Settings";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
+import { hasCompletedAssessment } from "./pages/Assessment";
 
 /** Wrap a component with AuthGate for protected routes */
 function withAuth(Component: React.ComponentType<any>) {
@@ -27,15 +28,35 @@ function withAuth(Component: React.ComponentType<any>) {
   };
 }
 
+/**
+ * Landing Route Logic:
+ * - If user hasn't completed quiz → redirect to /assessment
+ * - If user completed quiz but not logged in → redirect to /assessment/result (shows auth CTA)
+ * - If user completed quiz AND logged in → show Home
+ */
+function LandingRoute() {
+  const quizDone = hasCompletedAssessment();
+
+  if (!quizDone) {
+    return <Redirect to="/assessment" />;
+  }
+
+  // Quiz done → show Home (wrapped with AuthGate)
+  const AuthHome = withAuth(Home);
+  return <AuthHome />;
+}
+
 function Router() {
   return (
     <Switch>
+      {/* LANDING: Quiz-first flow */}
+      <Route path="/" component={LandingRoute} />
+
       {/* PUBLIC routes - no auth needed */}
       <Route path="/assessment" component={Assessment} />
       <Route path="/assessment/result" component={AssessmentResult} />
 
       {/* PROTECTED routes - require login */}
-      <Route path="/" component={withAuth(Home)} />
       <Route path="/training" component={withAuth(Training)} />
       <Route path="/training/:programId" component={withAuth(Training)} />
       <Route path="/programs" component={withAuth(Programs)} />
