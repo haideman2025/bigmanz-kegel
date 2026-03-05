@@ -46,3 +46,89 @@ export const userProgress = mysqlTable("user_progress", {
 
 export type UserProgressRow = typeof userProgress.$inferSelect;
 export type InsertUserProgress = typeof userProgress.$inferInsert;
+
+// ========== DEPTH ACADEMY ==========
+
+/**
+ * Academy pillars — the 5 core learning pillars.
+ */
+export const academyPillars = mysqlTable("academy_pillars", {
+  id: varchar("id", { length: 32 }).primaryKey(), // e.g. "body", "mind", "knowledge", "energy", "lifestyle"
+  nameVi: varchar("nameVi", { length: 100 }).notNull(),
+  nameEn: varchar("nameEn", { length: 100 }).notNull(),
+  icon: varchar("icon", { length: 32 }).notNull(), // lucide icon name
+  description: text("description").notNull(),
+  color: varchar("color", { length: 64 }).notNull(), // oklch color
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type AcademyPillar = typeof academyPillars.$inferSelect;
+
+/**
+ * Academy courses — each pillar has multiple courses.
+ */
+export const academyCourses = mysqlTable("academy_courses", {
+  id: varchar("id", { length: 64 }).primaryKey(), // e.g. "body-kegel-basic"
+  pillarId: varchar("pillarId", { length: 32 }).notNull(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  durationDays: int("durationDays").notNull(),
+  totalLessons: int("totalLessons").notNull(),
+  difficulty: mysqlEnum("difficulty", ["beginner", "intermediate", "advanced"]).notNull(),
+  xpReward: int("xpReward").notNull().default(100),
+  sortOrder: int("sortOrder").notNull().default(0),
+  expertSource: text("expertSource"), // which experts inspired this course
+});
+
+export type AcademyCourse = typeof academyCourses.$inferSelect;
+
+/**
+ * Academy lessons — individual learning units within courses.
+ */
+export const academyLessons = mysqlTable("academy_lessons", {
+  id: varchar("id", { length: 96 }).primaryKey(), // e.g. "body-kegel-basic-1"
+  courseId: varchar("courseId", { length: 64 }).notNull(),
+  dayNumber: int("dayNumber").notNull(),
+  titleVi: varchar("titleVi", { length: 200 }).notNull(),
+  titleEn: varchar("titleEn", { length: 200 }).notNull(),
+  contentVi: text("contentVi").notNull(), // markdown content
+  readTimeMinutes: int("readTimeMinutes").notNull().default(5),
+  xpReward: int("xpReward").notNull().default(50),
+  exerciseType: mysqlEnum("exerciseType", ["read", "practice", "reflect", "challenge"]).default("read"),
+  practiceInstructions: text("practiceInstructions"), // optional practice steps
+});
+
+export type AcademyLesson = typeof academyLessons.$inferSelect;
+
+/**
+ * User lesson progress — tracks which lessons a user has completed.
+ */
+export const userLessonProgress = mysqlTable("user_lesson_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  lessonId: varchar("lessonId", { length: 96 }).notNull(),
+  courseId: varchar("courseId", { length: 64 }).notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+  xpEarned: int("xpEarned").notNull().default(0),
+});
+
+export type UserLessonProgress = typeof userLessonProgress.$inferSelect;
+
+/**
+ * User academy stats — XP, level, streaks for the learning system.
+ */
+export const userAcademyStats = mysqlTable("user_academy_stats", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  totalXp: int("totalXp").notNull().default(0),
+  currentLevel: int("currentLevel").notNull().default(1),
+  lessonsCompleted: int("lessonsCompleted").notNull().default(0),
+  coursesCompleted: int("coursesCompleted").notNull().default(0),
+  currentStreak: int("currentStreak").notNull().default(0),
+  longestStreak: int("longestStreak").notNull().default(0),
+  lastActivityDate: varchar("lastActivityDate", { length: 10 }), // YYYY-MM-DD
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});  
+
+export type UserAcademyStats = typeof userAcademyStats.$inferSelect;

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, asc, and, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, assessmentResults, userProgress } from "../drizzle/schema";
+import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -150,4 +150,133 @@ export async function getUserProgress(userId: number) {
     .limit(1);
 
   return result.length > 0 ? result[0] : null;
+}
+
+// ========== DEPTH ACADEMY ==========
+
+export async function getAllPillars() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(academyPillars).orderBy(asc(academyPillars.sortOrder));
+}
+
+export async function getCoursesByPillar(pillarId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(academyCourses).where(eq(academyCourses.pillarId, pillarId)).orderBy(asc(academyCourses.sortOrder));
+}
+
+export async function getAllCourses() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(academyCourses).orderBy(asc(academyCourses.sortOrder));
+}
+
+export async function getCourseById(courseId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(academyCourses).where(eq(academyCourses.id, courseId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getLessonsByCourse(courseId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(academyLessons).where(eq(academyLessons.courseId, courseId)).orderBy(asc(academyLessons.dayNumber));
+}
+
+export async function getLessonById(lessonId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(academyLessons).where(eq(academyLessons.id, lessonId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getUserLessonProgress(userId: number, courseId?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  if (courseId) {
+    return db.select().from(userLessonProgress).where(and(eq(userLessonProgress.userId, userId), eq(userLessonProgress.courseId, courseId)));
+  }
+  return db.select().from(userLessonProgress).where(eq(userLessonProgress.userId, userId));
+}
+
+export async function completeLesson(userId: number, lessonId: string, courseId: string, xpEarned: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  // Check if already completed
+  const existing = await db.select().from(userLessonProgress).where(
+    and(eq(userLessonProgress.userId, userId), eq(userLessonProgress.lessonId, lessonId))
+  ).limit(1);
+  if (existing.length > 0) return { alreadyCompleted: true };
+
+  // Record lesson completion
+  await db.insert(userLessonProgress).values({ userId, lessonId, courseId, xpEarned });
+
+  // Update academy stats
+  const today = new Date().toISOString().slice(0, 10);
+  const stats = await db.select().from(userAcademyStats).where(eq(userAcademyStats.userId, userId)).limit(1);
+
+  if (stats.length === 0) {
+    await db.insert(userAcademyStats).values({
+      userId,
+      totalXp: xpEarned,
+      currentLevel: 1,
+      lessonsCompleted: 1,
+      coursesCompleted: 0,
+      currentStreak: 1,
+      longestStreak: 1,
+      lastActivityDate: today,
+    });
+  } else {
+    const s = stats[0];
+    const newXp = s.totalXp + xpEarned;
+    const newLevel = Math.floor(newXp / 200) + 1;
+    const newLessons = s.lessonsCompleted + 1;
+
+    // Streak logic
+    let newStreak = s.currentStreak;
+    if (s.lastActivityDate) {
+      const lastDate = new Date(s.lastActivityDate);
+      const todayDate = new Date(today);
+      const diffDays = Math.floor((todayDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays === 1) {
+        newStreak = s.currentStreak + 1;
+      } else if (diffDays > 1) {
+        newStreak = 1;
+      }
+    } else {
+      newStreak = 1;
+    }
+    const newLongest = Math.max(s.longestStreak, newStreak);
+
+    // Check if course is completed
+    const courseProgress = await db.select().from(userLessonProgress).where(
+      and(eq(userLessonProgress.userId, userId), eq(userLessonProgress.courseId, courseId))
+    );
+    const course = await getCourseById(courseId);
+    const newCoursesCompleted = (course && courseProgress.length >= course.totalLessons)
+      ? s.coursesCompleted + 1
+      : s.coursesCompleted;
+
+    await db.update(userAcademyStats).set({
+      totalXp: newXp,
+      currentLevel: newLevel,
+      lessonsCompleted: newLessons,
+      coursesCompleted: newCoursesCompleted,
+      currentStreak: newStreak,
+      longestStreak: newLongest,
+      lastActivityDate: today,
+    }).where(eq(userAcademyStats.userId, userId));
+  }
+
+  return { alreadyCompleted: false };
+}
+
+export async function getAcademyStats(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(userAcademyStats).where(eq(userAcademyStats.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : { totalXp: 0, currentLevel: 1, lessonsCompleted: 0, coursesCompleted: 0, currentStreak: 0, longestStreak: 0, lastActivityDate: null };
 }

@@ -68,3 +68,16 @@
 - [x] Add H1 heading on the home page (sr-only on Assessment)
 - [x] Set page title to 30-60 characters via document.title (40 chars)
 - [x] Shorten meta description to 50-160 characters (132 chars)
+
+## DEPTH ACADEMY - Learning System
+- [x] Database schema: courses, lessons, user_progress, daily_challenges
+- [x] tRPC API: course listing, lesson detail, progress tracking, personalization
+- [x] Seed data: 5 pillars × 3 courses × 5-14 lessons with Vietnamese content
+- [x] Academy home page with 5 pillars and course cards
+- [x] Lesson viewer with markdown content, progress tracking
+- [ ] Skill tree visualization showing pillar progress
+- [ ] Daily challenge system with streak integration
+- [x] XP and level progression system
+- [ ] Personalization engine based on assessment results
+- [x] Integration with existing BottomNav navigation (Learn tab → Academy)
+- [ ] Achievement/badge system

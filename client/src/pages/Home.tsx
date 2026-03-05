@@ -19,7 +19,10 @@ import {
   BookOpen,
   ExternalLink,
   Settings,
+  GraduationCap,
+  Zap,
 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 import { useExercise } from "@/contexts/ExerciseContext";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
@@ -358,6 +361,47 @@ export default function Home() {
                 </p>
                 <p className="text-muted-foreground text-[11px] mt-0.5">
                   F1 Gel & C1 Spray — bổ trợ tối ưu cho lộ trình tập luyện
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            </div>
+          </button>
+        </motion.div>
+      </div>
+
+      {/* DEPTH ACADEMY CTA */}
+      <div className="relative z-10 px-4 mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.67 }}
+        >
+          <button
+            onClick={() => navigate("/learn")}
+            className="w-full text-left active:scale-[0.99] transition-transform"
+          >
+            <div
+              className="rounded-2xl p-4 flex items-center gap-3"
+              style={{
+                background: "linear-gradient(135deg, oklch(0.14 0.04 280), oklch(0.12 0.03 240))",
+                border: "1px solid oklch(0.55 0.15 280 / 0.2)",
+              }}
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: "oklch(0.55 0.15 280 / 0.15)",
+                  border: "1px solid oklch(0.55 0.15 280 / 0.25)",
+                }}
+              >
+                <GraduationCap className="w-5 h-5" style={{ color: "oklch(0.72 0.15 280)" }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-foreground text-[13px] font-semibold font-display">
+                  DEPTH ACADEMY
+                </p>
+                <p className="text-muted-foreground text-[11px] mt-0.5">
+                  15 khóa học · Tâm lý, kỹ năng & sức khỏe nam giới
                 </p>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />

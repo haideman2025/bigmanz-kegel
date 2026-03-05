@@ -17,7 +17,7 @@ export default function BottomNav() {
   const [location] = useLocation();
 
   // Hide nav during training, assessment, and settings
-  if (location.startsWith("/training") || location.startsWith("/assessment") || location.startsWith("/settings")) return null;
+  if (location.startsWith("/training") || location.startsWith("/assessment") || location.startsWith("/settings") || location.startsWith("/academy/lesson")) return null;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[480px]">

@@ -2,7 +2,12 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { saveAssessment, getAssessment, saveUserProgress, getUserProgress } from "./db";
+import {
+  saveAssessment, getAssessment, saveUserProgress, getUserProgress,
+  getAllPillars, getCoursesByPillar, getAllCourses, getCourseById,
+  getLessonsByCourse, getLessonById, getUserLessonProgress,
+  completeLesson, getAcademyStats,
+} from "./db";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -48,6 +53,64 @@ export const appRouter = router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const result = await getUserProgress(ctx.user.id);
       return result?.progressData ?? null;
+    }),
+  }),
+
+  // ========== DEPTH ACADEMY ==========
+  academy: router({
+    // Get all pillars
+    pillars: publicProcedure.query(async () => {
+      return getAllPillars();
+    }),
+
+    // Get all courses (optionally filtered by pillar)
+    courses: publicProcedure
+      .input(z.object({ pillarId: z.string().optional() }).optional())
+      .query(async ({ input }) => {
+        if (input?.pillarId) {
+          return getCoursesByPillar(input.pillarId);
+        }
+        return getAllCourses();
+      }),
+
+    // Get single course with its lessons
+    course: publicProcedure
+      .input(z.object({ courseId: z.string() }))
+      .query(async ({ input }) => {
+        const course = await getCourseById(input.courseId);
+        const lessons = await getLessonsByCourse(input.courseId);
+        return { course, lessons };
+      }),
+
+    // Get single lesson
+    lesson: publicProcedure
+      .input(z.object({ lessonId: z.string() }))
+      .query(async ({ input }) => {
+        return getLessonById(input.lessonId);
+      }),
+
+    // Get user's lesson progress for a course (or all)
+    userProgress: protectedProcedure
+      .input(z.object({ courseId: z.string().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getUserLessonProgress(ctx.user.id, input?.courseId);
+      }),
+
+    // Complete a lesson
+    completeLesson: protectedProcedure
+      .input(z.object({
+        lessonId: z.string(),
+        courseId: z.string(),
+        xpEarned: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await completeLesson(ctx.user.id, input.lessonId, input.courseId, input.xpEarned);
+        return result ?? { alreadyCompleted: false };
+      }),
+
+    // Get user's academy stats (XP, level, streak)
+    stats: protectedProcedure.query(async ({ ctx }) => {
+      return getAcademyStats(ctx.user.id);
     }),
   }),
 });

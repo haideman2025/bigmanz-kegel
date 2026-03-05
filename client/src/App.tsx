@@ -9,7 +9,9 @@ import Home from "./pages/Home";
 import Training from "./pages/Training";
 import Programs from "./pages/Programs";
 import Progress from "./pages/Progress";
-import Learn from "./pages/Learn";
+import Academy from "./pages/Academy";
+import CourseDetail from "./pages/CourseDetail";
+import LessonViewer from "./pages/LessonViewer";
 import Shop from "./pages/Shop";
 import Assessment from "./pages/Assessment";
 import AssessmentResult from "./pages/AssessmentResult";
@@ -61,7 +63,12 @@ function Router() {
       <Route path="/training/:programId" component={withAuth(Training)} />
       <Route path="/programs" component={withAuth(Programs)} />
       <Route path="/progress" component={withAuth(Progress)} />
-      <Route path="/learn" component={withAuth(Learn)} />
+      
+      {/* ACADEMY routes - /learn redirects to Academy */}
+      <Route path="/learn" component={withAuth(Academy)} />
+      <Route path="/academy/course/:courseId" component={withAuth(CourseDetail)} />
+      <Route path="/academy/lesson/:lessonId" component={withAuth(LessonViewer)} />
+      
       <Route path="/shop" component={withAuth(Shop)} />
       <Route path="/settings" component={withAuth(Settings)} />
 
