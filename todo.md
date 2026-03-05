@@ -62,3 +62,9 @@
 - [x] Add canonical URL pointing to app.bigmanz.vn
 - [x] Add robots.txt and sitemap
 - [x] Optimize all page titles and descriptions
+
+## SEO Fixes for / page
+- [x] Reduce keywords from 12 to 3-8 focused keywords (now 5)
+- [x] Add H1 heading on the home page (sr-only on Assessment)
+- [x] Set page title to 30-60 characters via document.title (40 chars)
+- [x] Shorten meta description to 50-160 characters (132 chars)

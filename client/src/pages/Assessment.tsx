@@ -520,8 +520,16 @@ export default function Assessment() {
     }
   };
 
+  // Set page title for SEO
+  useEffect(() => {
+    document.title = 'BIG MANZ - Tập Kegel & Sức Khỏe Nam Giới';
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* SEO: Visually hidden H1 for search engines */}
+      <h1 className="sr-only">BIG MANZ DEPTH TRAINING - Đánh Giá Sức Khỏe Sinh Lý Nam Giới</h1>
+
       {/* Header */}
       <div className="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
         <div className="flex items-center justify-between mb-2">
