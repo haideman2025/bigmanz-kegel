@@ -1,0 +1,115 @@
+{
+  "query": "SELECT c.id, c.nameVi, c.pillarId, c.totalLessons, COUNT(l.id) as actual_lessons FROM academy_courses c LEFT JOIN academy_lessons l ON l.courseId = c.id GROUP BY c.id, c.nameVi, c.pillarId, c.totalLessons ORDER BY c.pillarId, c.sortOrder;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT c.id, c.nameVi, c.pillarId, c.totalLessons, COUNT(l.id) as actual_lessons FROM academy_courses c LEFT JOIN academy_lessons l ON l.courseId = c.id GROUP BY c.id, c.nameVi, c.pillarId, c.totalLessons ORDER BY c.pillarId, c.sortOrder;",
+  "rows": [
+    {
+      "id": "body-kegel-basic",
+      "nameVi": "Kegel Cơ Bản",
+      "pillarId": "body",
+      "totalLessons": "7",
+      "actual_lessons": "7"
+    },
+    {
+      "id": "body-kegel-advanced",
+      "nameVi": "Kegel Nâng Cao",
+      "pillarId": "body",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "body-fitness",
+      "nameVi": "Thể Lực Sinh Lý",
+      "pillarId": "body",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "energy-basics",
+      "nameVi": "Năng Lượng Tình Dục",
+      "pillarId": "energy",
+      "totalLessons": "7",
+      "actual_lessons": "3"
+    },
+    {
+      "id": "energy-retention",
+      "nameVi": "Kiểm Soát Xuất Tinh",
+      "pillarId": "energy",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "energy-meditation",
+      "nameVi": "Thiền Định & Mindfulness",
+      "pillarId": "energy",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "knowledge-anatomy",
+      "nameVi": "Giải Phẫu & Sinh Lý Nam",
+      "pillarId": "knowledge",
+      "totalLessons": "5",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "knowledge-skills",
+      "nameVi": "Kỹ Năng Phòng The",
+      "pillarId": "knowledge",
+      "totalLessons": "7",
+      "actual_lessons": "3"
+    },
+    {
+      "id": "knowledge-reproductive",
+      "nameVi": "Sức Khỏe Sinh Sản",
+      "pillarId": "knowledge",
+      "totalLessons": "5",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "lifestyle-presence",
+      "nameVi": "Phong Thái Đàn Ông",
+      "pillarId": "lifestyle",
+      "totalLessons": "7",
+      "actual_lessons": "3"
+    },
+    {
+      "id": "lifestyle-attraction",
+      "nameVi": "Nghệ Thuật Hấp Dẫn",
+      "pillarId": "lifestyle",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "lifestyle-optimize",
+      "nameVi": "Lối Sống Tối Ưu",
+      "pillarId": "lifestyle",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "mind-eq",
+      "nameVi": "Trí Tuệ Cảm Xúc",
+      "pillarId": "mind",
+      "totalLessons": "7",
+      "actual_lessons": "7"
+    },
+    {
+      "id": "mind-sexual-psychology",
+      "nameVi": "Tâm Lý Tình Dục",
+      "pillarId": "mind",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    },
+    {
+      "id": "mind-connection",
+      "nameVi": "Kết Nối Sâu",
+      "pillarId": "mind",
+      "totalLessons": "7",
+      "actual_lessons": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tnameVi\tpillarId\ttotalLessons\tactual_lessons\nbody-kegel-basic\tKegel Cơ Bản\tbody\t7\t7\nbody-kegel-advanced\tKegel Nâng Cao\tbody\t7\t0\nbody-fitness\tThể Lực Sinh Lý\tbody\t7\t0\nenergy-basics\tNăng Lượng Tình Dục\tenergy\t7\t3\nenergy-retention\tKiểm Soát Xuất Tinh\tenergy\t7\t0\nenergy-meditation\tThiền Định & Mindfulness\tenergy\t7\t0\nknowledge-anatomy\tGiải Phẫu & Sinh Lý Nam\tknowledge\t5\t0\nknowledge-skills\tKỹ Năng Phòng The\tknowledge\t7\t3\nknowledge-reproductive\tSức Khỏe Sinh Sản\tknowledge\t5\t0\nlifestyle-presence\tPhong Thái Đàn Ông\tlifestyle\t7\t3\nlifestyle-attraction\tNghệ Thuật Hấp Dẫn\tlifestyle\t7\t0\nlifestyle-optimize\tLối Sống Tối Ưu\tlifestyle\t7\t0\nmind-eq\tTrí Tuệ Cảm Xúc\tmind\t7\t7\nmind-sexual-psychology\tTâm Lý Tình Dục\tmind\t7\t0\nmind-connection\tKết Nối Sâu\tmind\t7\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1634
+}

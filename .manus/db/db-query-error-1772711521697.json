@@ -1,0 +1,8 @@
+{
+  "query": "SELECT c.id, c.slug, c.title, c.pillar_id, p.name as pillar_name, c.total_lessons, COUNT(l.id) as actual_lessons FROM academy_courses c LEFT JOIN academy_pillars p ON c.pillar_id = p.id LEFT JOIN academy_lessons l ON l.course_id = c.id GROUP BY c.id, c.slug, c.title, c.pillar_id, p.name, c.total_lessons ORDER BY c.pillar_id, c.id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT c.id, c.slug, c.title, c.pillar_id, p.name as pillar_name, c.total_lessons, COUNT(l.id) as actual_lessons FROM academy_courses c LEFT JOIN academy_pillars p ON c.pillar_id = p.id LEFT JOIN academy_lessons l ON l.course_id = c.id GROUP BY c.id, c.slug, c.title, c.pillar_id, p.name, c.total_lessons ORDER BY c.pillar_id, c.id;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'c.pillar_id' in 'on clause'"
+  ]
+}
