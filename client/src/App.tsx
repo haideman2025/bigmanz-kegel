@@ -17,6 +17,10 @@ import Assessment from "./pages/Assessment";
 import AssessmentResult from "./pages/AssessmentResult";
 import Settings from "./pages/Settings";
 import AdminDashboard from "./pages/AdminDashboard";
+import StretchAssessment from "./pages/StretchAssessment";
+import StretchDashboard from "./pages/StretchDashboard";
+import StretchSession from "./pages/StretchSession";
+import StretchUpgrade from "./pages/StretchUpgrade";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./pages/Assessment";
 
@@ -71,6 +75,13 @@ function Router() {
       <Route path="/academy/lesson/:lessonId" component={withAuth(LessonViewer)} />
       
       <Route path="/shop" component={withAuth(Shop)} />
+      
+      {/* STRETCHING routes */}
+      <Route path="/stretch/assessment" component={StretchAssessment} />
+      <Route path="/stretch" component={withAuth(StretchDashboard)} />
+      <Route path="/stretch/session/:programId/:day" component={withAuth(StretchSession)} />
+      <Route path="/stretch/upgrade" component={withAuth(StretchUpgrade)} />
+      
       <Route path="/settings" component={withAuth(Settings)} />
       <Route path="/admin" component={withAuth(AdminDashboard)} />
 

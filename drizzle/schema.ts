@@ -134,3 +134,121 @@ export const userAcademyStats = mysqlTable("user_academy_stats", {
 });  
 
 export type UserAcademyStats = typeof userAcademyStats.$inferSelect;
+
+// ========== STRETCHING & FLEXIBILITY ==========
+
+/**
+ * Stretching programs — 5 goal-based programs (flex, pain relief, posture, keep fit, recovery).
+ */
+export const stretchPrograms = mysqlTable("stretch_programs", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  goal: varchar("goal", { length: 64 }).notNull(), // flexibility, pain_relief, posture, keep_fit, recovery
+  focusAreas: json("focusAreas").notNull(), // ["shoulders", "back", "legs"]
+  durationDays: int("durationDays").notNull().default(28),
+  difficulty: mysqlEnum("difficulty", ["beginner", "intermediate", "advanced"]).notNull(),
+  imageUrl: text("imageUrl"),
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type StretchProgram = typeof stretchPrograms.$inferSelect;
+
+/**
+ * Stretching exercises — library of 50+ individual stretching exercises.
+ */
+export const stretchExercises = mysqlTable("stretch_exercises", {
+  id: varchar("id", { length: 96 }).primaryKey(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  descriptionVi: text("descriptionVi").notNull(),
+  bodyArea: varchar("bodyArea", { length: 32 }).notNull(), // neck, shoulders, chest, upper_back, lower_back, hips, legs, full_body
+  difficulty: int("difficulty").notNull().default(1), // 1-3
+  durationSeconds: int("durationSeconds").notNull().default(30),
+  reps: int("reps"), // null = hold-based, number = rep-based
+  sets: int("sets").notNull().default(1),
+  tipsVi: text("tipsVi"), // form cues in Vietnamese
+  imageUrl: text("imageUrl"), // illustration
+  equipmentNeeded: varchar("equipmentNeeded", { length: 100 }).default("none"),
+});
+
+export type StretchExercise = typeof stretchExercises.$inferSelect;
+
+/**
+ * Program days — maps exercises to each day of a 28-day program.
+ */
+export const stretchProgramDays = mysqlTable("stretch_program_days", {
+  id: int("id").autoincrement().primaryKey(),
+  programId: varchar("programId", { length: 64 }).notNull(),
+  dayNumber: int("dayNumber").notNull(), // 1-28
+  theme: varchar("theme", { length: 200 }),
+  totalDurationMinutes: int("totalDurationMinutes").notNull().default(10),
+  isRestDay: int("isRestDay").notNull().default(0), // 0 or 1
+});
+
+export type StretchProgramDay = typeof stretchProgramDays.$inferSelect;
+
+/**
+ * Day exercises — junction table linking exercises to program days with order.
+ */
+export const stretchDayExercises = mysqlTable("stretch_day_exercises", {
+  id: int("id").autoincrement().primaryKey(),
+  programDayId: int("programDayId").notNull(),
+  exerciseId: varchar("exerciseId", { length: 96 }).notNull(),
+  sortOrder: int("sortOrder").notNull().default(0),
+  customDuration: int("customDuration"), // override exercise default if needed
+  customReps: int("customReps"),
+  customSets: int("customSets"),
+});
+
+export type StretchDayExercise = typeof stretchDayExercises.$inferSelect;
+
+/**
+ * User stretch assessments — stores flexibility quiz answers per user.
+ */
+export const userStretchAssessments = mysqlTable("user_stretch_assessments", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  answers: json("answers").notNull(), // full quiz answers object
+  recommendedProgramId: varchar("recommendedProgramId", { length: 64 }),
+  flexibilityIndex: int("flexibilityIndex").notNull().default(35), // 0-100
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserStretchAssessment = typeof userStretchAssessments.$inferSelect;
+
+/**
+ * User stretch progress — tracks daily completion of stretching sessions.
+ */
+export const userStretchProgress = mysqlTable("user_stretch_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  programId: varchar("programId", { length: 64 }).notNull(),
+  dayNumber: int("dayNumber").notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+  durationSeconds: int("durationSeconds").notNull().default(0),
+  exercisesCompleted: int("exercisesCompleted").notNull().default(0),
+});
+
+export type UserStretchProgressRow = typeof userStretchProgress.$inferSelect;
+
+/**
+ * User subscriptions — manages free trial and paid subscription tiers.
+ * Shared across Kegel + Stretching features.
+ */
+export const userSubscriptions = mysqlTable("user_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  tier: mysqlEnum("tier", ["free", "weekly", "monthly", "quarterly", "yearly"]).default("free").notNull(),
+  status: mysqlEnum("status", ["active", "expired", "cancelled"]).default("active").notNull(),
+  trialStartDate: timestamp("trialStartDate"),
+  trialEndDate: timestamp("trialEndDate"),
+  subscriptionStartDate: timestamp("subscriptionStartDate"),
+  subscriptionEndDate: timestamp("subscriptionEndDate"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserSubscription = typeof userSubscriptions.$inferSelect;

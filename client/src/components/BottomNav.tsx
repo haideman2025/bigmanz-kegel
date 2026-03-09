@@ -3,21 +3,21 @@
  * Bottom navigation with 5 tabs: Home, Programs, Progress, Learn, Shop
  */
 import { useLocation, Link } from "wouter";
-import { Home, Waves, BarChart3, BookOpen, ShoppingBag } from "lucide-react";
+import { Home, Waves, BarChart3, BookOpen, Activity } from "lucide-react";
 
 const navItems = [
   { path: "/", icon: Home, label: "Trang chủ" },
-  { path: "/programs", icon: Waves, label: "Tập luyện" },
+  { path: "/programs", icon: Waves, label: "Kegel" },
+  { path: "/stretch", icon: Activity, label: "Stretching" },
   { path: "/progress", icon: BarChart3, label: "Tiến trình" },
   { path: "/learn", icon: BookOpen, label: "Kiến thức" },
-  { path: "/shop", icon: ShoppingBag, label: "BIG MANZ" },
 ];
 
 export default function BottomNav() {
   const [location] = useLocation();
 
   // Hide nav during training, assessment, and settings
-  if (location.startsWith("/training") || location.startsWith("/assessment") || location.startsWith("/settings") || location.startsWith("/academy/lesson")) return null;
+  if (location.startsWith("/training") || location.startsWith("/assessment") || location.startsWith("/settings") || location.startsWith("/academy/lesson") || location.startsWith("/stretch/session") || location.startsWith("/stretch/assessment") || location.startsWith("/stretch/upgrade")) return null;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[480px]">

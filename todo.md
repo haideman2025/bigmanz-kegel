@@ -125,3 +125,17 @@
 - [x] mind-connection: 7 lessons (Kết Nối Sâu)
 - [x] Generate inline illustrations for all new lessons (156 images)
 - [x] Upload images and embed into lesson content (78 hero + 78 inline)
+
+## Stretching & Flexibility Feature (JustStretch Integration)
+- [x] Database schema: stretching programs, exercises, program days, user assessments, subscriptions
+- [x] Seed data: 5 programs × 28 days × 6-10 exercises per day
+- [x] tRPC API: stretch assessment, programs, daily sessions, progress tracking
+- [x] Stretch Assessment Quiz (14 questions, Vietnamese, personalized)
+- [x] Stretch Dashboard with 28-day calendar view
+- [x] Exercise Player with timer, instructions, animations
+- [x] Stretching Training Session (sequential exercise flow)
+- [x] Free 7-day trial system with soft/hard paywall
+- [x] Subscription tiers (Tuần 49K / Tháng 149K / Quý 349K / Năm 999K)
+- [x] Integration with existing BottomNav (add Stretching tab)
+- [x] Progress tracking: flexibility index, streaks, completion
+- [ ] Home page integration: show both Kegel + Stretching progress (pending)

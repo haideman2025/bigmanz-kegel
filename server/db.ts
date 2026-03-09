@@ -1,6 +1,6 @@
-import { eq, asc, and, sql } from "drizzle-orm";
+import { eq, asc, and, sql, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats } from "../drizzle/schema";
+import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats, stretchPrograms, stretchExercises, stretchProgramDays, stretchDayExercises, userStretchAssessments, userStretchProgress, userSubscriptions } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -317,4 +317,191 @@ export async function getAcademyStats(userId: number) {
   if (!db) return null;
   const result = await db.select().from(userAcademyStats).where(eq(userAcademyStats.userId, userId)).limit(1);
   return result.length > 0 ? result[0] : { totalXp: 0, currentLevel: 1, lessonsCompleted: 0, coursesCompleted: 0, currentStreak: 0, longestStreak: 0, lastActivityDate: null };
+}
+
+// ========== STRETCHING & FLEXIBILITY ==========
+
+export async function getAllStretchPrograms() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(stretchPrograms).orderBy(asc(stretchPrograms.sortOrder));
+}
+
+export async function getStretchProgramById(programId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(stretchPrograms).where(eq(stretchPrograms.id, programId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getStretchProgramDays(programId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(stretchProgramDays)
+    .where(eq(stretchProgramDays.programId, programId))
+    .orderBy(asc(stretchProgramDays.dayNumber));
+}
+
+export async function getStretchDayWithExercises(programDayId: number) {
+  const db = await getDb();
+  if (!db) return { day: null, exercises: [] };
+  
+  const dayResult = await db.select().from(stretchProgramDays).where(eq(stretchProgramDays.id, programDayId)).limit(1);
+  const day = dayResult.length > 0 ? dayResult[0] : null;
+  
+  if (!day) return { day: null, exercises: [] };
+  
+  const dayExerciseLinks = await db.select().from(stretchDayExercises)
+    .where(eq(stretchDayExercises.programDayId, programDayId))
+    .orderBy(asc(stretchDayExercises.sortOrder));
+  
+  const exerciseDetails = [];
+  for (const link of dayExerciseLinks) {
+    const exResult = await db.select().from(stretchExercises).where(eq(stretchExercises.id, link.exerciseId)).limit(1);
+    if (exResult.length > 0) {
+      exerciseDetails.push({
+        ...exResult[0],
+        customDuration: link.customDuration,
+        customReps: link.customReps,
+        customSets: link.customSets,
+        sortOrder: link.sortOrder,
+      });
+    }
+  }
+  
+  return { day, exercises: exerciseDetails };
+}
+
+export async function getDayByProgramAndNumber(programId: string, dayNumber: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(stretchProgramDays)
+    .where(and(eq(stretchProgramDays.programId, programId), eq(stretchProgramDays.dayNumber, dayNumber)))
+    .limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getAllStretchExercises() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(stretchExercises).orderBy(asc(stretchExercises.bodyArea));
+}
+
+// User stretch assessment
+export async function saveStretchAssessment(userId: number, answers: unknown, recommendedProgramId: string, flexibilityIndex: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(userStretchAssessments).where(eq(userStretchAssessments.userId, userId));
+  await db.insert(userStretchAssessments).values({
+    userId, answers, recommendedProgramId, flexibilityIndex,
+  });
+}
+
+export async function getStretchAssessment(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(userStretchAssessments).where(eq(userStretchAssessments.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+// User stretch progress
+export async function completeStretchDay(userId: number, programId: string, dayNumber: number, durationSeconds: number, exercisesCompleted: number) {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Check if already completed
+  const existing = await db.select().from(userStretchProgress).where(
+    and(
+      eq(userStretchProgress.userId, userId),
+      eq(userStretchProgress.programId, programId),
+      eq(userStretchProgress.dayNumber, dayNumber)
+    )
+  ).limit(1);
+  
+  if (existing.length > 0) return { alreadyCompleted: true };
+  
+  await db.insert(userStretchProgress).values({
+    userId, programId, dayNumber, durationSeconds, exercisesCompleted,
+  });
+  
+  return { alreadyCompleted: false };
+}
+
+export async function getUserStretchProgress(userId: number, programId?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  if (programId) {
+    return db.select().from(userStretchProgress).where(
+      and(eq(userStretchProgress.userId, userId), eq(userStretchProgress.programId, programId))
+    ).orderBy(asc(userStretchProgress.dayNumber));
+  }
+  return db.select().from(userStretchProgress).where(eq(userStretchProgress.userId, userId));
+}
+
+// Subscription management
+export async function getUserSubscription(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(userSubscriptions).where(eq(userSubscriptions.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function createOrUpdateSubscription(userId: number, tier: 'free' | 'weekly' | 'monthly' | 'quarterly' | 'yearly') {
+  const db = await getDb();
+  if (!db) return;
+  
+  const now = new Date();
+  const existing = await getUserSubscription(userId);
+  
+  if (tier === 'free') {
+    const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    if (existing) {
+      await db.update(userSubscriptions).set({
+        tier: 'free', status: 'active', trialStartDate: now, trialEndDate: trialEnd,
+      }).where(eq(userSubscriptions.userId, userId));
+    } else {
+      await db.insert(userSubscriptions).values({
+        userId, tier: 'free', status: 'active', trialStartDate: now, trialEndDate: trialEnd,
+      });
+    }
+  } else {
+    const durationMs = {
+      weekly: 7 * 24 * 60 * 60 * 1000,
+      monthly: 30 * 24 * 60 * 60 * 1000,
+      quarterly: 90 * 24 * 60 * 60 * 1000,
+      yearly: 365 * 24 * 60 * 60 * 1000,
+    };
+    const subEnd = new Date(now.getTime() + durationMs[tier]);
+    if (existing) {
+      await db.update(userSubscriptions).set({
+        tier, status: 'active', subscriptionStartDate: now, subscriptionEndDate: subEnd,
+      }).where(eq(userSubscriptions.userId, userId));
+    } else {
+      await db.insert(userSubscriptions).values({
+        userId, tier, status: 'active', subscriptionStartDate: now, subscriptionEndDate: subEnd,
+      });
+    }
+  }
+}
+
+export async function checkSubscriptionAccess(userId: number): Promise<{ hasAccess: boolean; tier: string; daysLeft: number; isTrialExpired: boolean }> {
+  const sub = await getUserSubscription(userId);
+  if (!sub) return { hasAccess: false, tier: 'none', daysLeft: 0, isTrialExpired: false };
+  
+  const now = new Date();
+  
+  if (sub.tier === 'free') {
+    if (sub.trialEndDate && now < sub.trialEndDate) {
+      const daysLeft = Math.ceil((sub.trialEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      return { hasAccess: true, tier: 'free', daysLeft, isTrialExpired: false };
+    }
+    return { hasAccess: false, tier: 'free', daysLeft: 0, isTrialExpired: true };
+  }
+  
+  if (sub.subscriptionEndDate && now < sub.subscriptionEndDate) {
+    const daysLeft = Math.ceil((sub.subscriptionEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    return { hasAccess: true, tier: sub.tier, daysLeft, isTrialExpired: false };
+  }
+  
+  return { hasAccess: false, tier: sub.tier, daysLeft: 0, isTrialExpired: false };
 }
