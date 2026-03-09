@@ -313,10 +313,18 @@ export default function StretchSession() {
             className="w-full text-center"
           >
             {/* Exercise icon/illustration area */}
-            <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-cyan-500/10 to-teal-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-6">
-              <span className="text-5xl">
-                {BODY_AREA_EMOJI[currentExercise.bodyArea] || "🧘"}
-              </span>
+            <div className="w-40 h-40 rounded-3xl bg-gradient-to-br from-cyan-500/10 to-teal-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-6 overflow-hidden">
+              {currentExercise.imageUrl ? (
+                <img
+                  src={currentExercise.imageUrl}
+                  alt={currentExercise.nameVi}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="text-5xl">
+                  {BODY_AREA_EMOJI[currentExercise.bodyArea] || "🧘"}
+                </span>
+              )}
             </div>
 
             {/* Exercise name */}

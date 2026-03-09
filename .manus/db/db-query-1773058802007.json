@@ -1,0 +1,410 @@
+{
+  "query": "SELECT id, nameVi, nameEn, bodyArea, descriptionVi, imageUrl FROM stretch_exercises ORDER BY bodyArea, nameEn;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT id, nameVi, nameEn, bodyArea, descriptionVi, imageUrl FROM stretch_exercises ORDER BY bodyArea, nameEn;",
+  "rows": [
+    {
+      "id": "camel-pose",
+      "nameVi": "Tư Thế Lạc Đà",
+      "nameEn": "Camel Pose",
+      "bodyArea": "chest",
+      "descriptionVi": "Quỳ gối, đặt tay lên gót chân phía sau. Đẩy hông về trước, ngửa ngực lên trời. Giữ 15 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "chest-opener",
+      "nameVi": "Mở Ngực",
+      "nameEn": "Chest Opener",
+      "bodyArea": "chest",
+      "descriptionVi": "Đan tay sau lưng, kéo xuống và ra sau. Ưỡn ngực về trước. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "cobra-pose",
+      "nameVi": "Tư Thế Rắn Hổ Mang",
+      "nameEn": "Cobra Pose",
+      "bodyArea": "chest",
+      "descriptionVi": "Nằm sấp, đặt tay dưới vai. Đẩy thân trên lên, giữ hông chạm sàn. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "doorway-stretch",
+      "nameVi": "Kéo Giãn Cửa",
+      "nameEn": "Doorway Stretch",
+      "bodyArea": "chest",
+      "descriptionVi": "Đứng trong khung cửa, đặt hai cẳng tay lên hai bên. Bước một chân về trước, nghiêng người. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "downward-dog",
+      "nameVi": "Chó Úp Mặt",
+      "nameEn": "Downward Dog",
+      "bodyArea": "full_body",
+      "descriptionVi": "Từ tư thế plank, đẩy hông lên cao tạo hình chữ V ngược. Ép gót chân xuống sàn. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "inchworm",
+      "nameVi": "Sâu Đo",
+      "nameEn": "Inchworm",
+      "bodyArea": "full_body",
+      "descriptionVi": "Đứng → Gập người → Bước tay ra trước thành plank → Bước tay về → Đứng. Lặp 5 lần.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "ragdoll",
+      "nameVi": "Búp Bê Thả Lỏng",
+      "nameEn": "Ragdoll Pose",
+      "bodyArea": "full_body",
+      "descriptionVi": "Gập người đứng, nắm khuỷu tay đối diện. Lắc nhẹ sang hai bên. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "corpse-pose",
+      "nameVi": "Tư Thế Xác Chết (Thư Giãn)",
+      "nameEn": "Savasana",
+      "bodyArea": "full_body",
+      "descriptionVi": "Nằm ngửa, tay xuôi hai bên, lòng bàn tay ngửa lên. Nhắm mắt, thở sâu. Giữ 60 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "standing-side-bend",
+      "nameVi": "Nghiêng Người Đứng",
+      "nameEn": "Standing Side Bend",
+      "bodyArea": "full_body",
+      "descriptionVi": "Đứng thẳng, nâng tay phải qua đầu. Nghiêng sang trái. Giữ 20 giây. Đổi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "sun-salutation-a",
+      "nameVi": "Chào Mặt Trời A",
+      "nameEn": "Sun Salutation A",
+      "bodyArea": "full_body",
+      "descriptionVi": "Chuỗi: Đứng → Gập người → Plank → Chaturanga → Rắn hổ mang → Chó úp mặt → Gập người → Đứng. Lặp 3 lần.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "world-greatest",
+      "nameVi": "Kéo Giãn Vĩ Đại Nhất",
+      "nameEn": "World's Greatest Stretch",
+      "bodyArea": "full_body",
+      "descriptionVi": "Lunge → Xoay người mở tay lên trời → Đặt khuỷu tay xuống → Duỗi chân trước. Mỗi bên 5 lần.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "butterfly-stretch",
+      "nameVi": "Bướm",
+      "nameEn": "Butterfly Stretch",
+      "bodyArea": "hips",
+      "descriptionVi": "Ngồi, chạm hai lòng bàn chân vào nhau. Kéo gót chân về phía người. Nhẹ nhàng ép gối xuống. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "figure-four",
+      "nameVi": "Số 4 Nằm",
+      "nameEn": "Figure Four Stretch",
+      "bodyArea": "hips",
+      "descriptionVi": "Nằm ngửa, đặt mắt cá chân phải lên gối trái. Kéo gối trái về ngực. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "frog-stretch",
+      "nameVi": "Tư Thế Ếch",
+      "nameEn": "Frog Stretch",
+      "bodyArea": "hips",
+      "descriptionVi": "Quỳ bốn chân, mở rộng hai gối ra hai bên. Hạ hông xuống dần. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "happy-baby",
+      "nameVi": "Em Bé Vui Vẻ",
+      "nameEn": "Happy Baby Pose",
+      "bodyArea": "hips",
+      "descriptionVi": "Nằm ngửa, nắm lòng bàn chân, kéo gối về phía nách. Lắc nhẹ sang hai bên. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "hip-flexor-lunge",
+      "nameVi": "Kéo Giãn Gập Hông",
+      "nameEn": "Hip Flexor Lunge",
+      "bodyArea": "hips",
+      "descriptionVi": "Quỳ một gối, chân trước gập 90 độ. Đẩy hông về trước. Giữ 25 giây. Đổi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "lizard-pose",
+      "nameVi": "Tư Thế Thằn Lằn",
+      "nameEn": "Lizard Pose",
+      "bodyArea": "hips",
+      "descriptionVi": "Từ tư thế lunge, đặt cả hai tay bên trong chân trước. Hạ khuỷu tay xuống nếu có thể. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "pigeon-pose",
+      "nameVi": "Tư Thế Chim Bồ Câu",
+      "nameEn": "Pigeon Pose",
+      "bodyArea": "hips",
+      "descriptionVi": "Từ tư thế bốn chân, đưa gối phải về trước giữa hai tay. Duỗi chân trái ra sau. Hạ hông xuống. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "it-band-stretch",
+      "nameVi": "Kéo Giãn Dải Chậu Chày",
+      "nameEn": "IT Band Stretch",
+      "bodyArea": "legs",
+      "descriptionVi": "Đứng, bắt chéo chân phải sau chân trái. Nghiêng người sang trái. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "runners-lunge",
+      "nameVi": "Lunge Chạy Bộ",
+      "nameEn": "Runner's Lunge",
+      "bodyArea": "legs",
+      "descriptionVi": "Bước chân phải về trước vào tư thế lunge sâu. Đặt tay hai bên chân trước. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "seated-forward-fold",
+      "nameVi": "Gập Người Ngồi",
+      "nameEn": "Seated Forward Fold",
+      "bodyArea": "legs",
+      "descriptionVi": "Ngồi duỗi thẳng hai chân. Gập người về trước, với tay tới ngón chân. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "standing-forward-fold",
+      "nameVi": "Gập Người Đứng",
+      "nameEn": "Standing Forward Fold",
+      "bodyArea": "legs",
+      "descriptionVi": "Đứng thẳng, gập người từ hông. Thả tay xuống sàn hoặc ôm khuỷu tay. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "standing-hamstring",
+      "nameVi": "Kéo Giãn Gân Kheo Đứng",
+      "nameEn": "Standing Hamstring Stretch",
+      "bodyArea": "legs",
+      "descriptionVi": "Đặt chân phải lên bậc thấp, giữ thẳng. Gập người về trước từ hông. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "standing-quad",
+      "nameVi": "Kéo Giãn Đùi Trước",
+      "nameEn": "Standing Quad Stretch",
+      "bodyArea": "legs",
+      "descriptionVi": "Đứng một chân, kéo gót chân còn lại về mông. Giữ 20 giây. Đổi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "calf-stretch-wall",
+      "nameVi": "Kéo Giãn Bắp Chân Tựa Tường",
+      "nameEn": "Wall Calf Stretch",
+      "bodyArea": "legs",
+      "descriptionVi": "Đứng đối diện tường, một chân trước gập gối, chân sau duỗi thẳng. Ép gót chân sau xuống sàn. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "wide-leg-fold",
+      "nameVi": "Gập Người Chân Rộng",
+      "nameEn": "Wide-Legged Forward Fold",
+      "bodyArea": "legs",
+      "descriptionVi": "Đứng chân rộng, gập người xuống giữa. Đặt tay xuống sàn. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "knee-to-chest",
+      "nameVi": "Ôm Gối Vào Ngực",
+      "nameEn": "Knee to Chest",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Nằm ngửa, kéo gối phải vào ngực. Giữ 20 giây. Đổi bên. Sau đó kéo cả hai gối.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "pelvic-tilt",
+      "nameVi": "Nghiêng Xương Chậu",
+      "nameEn": "Pelvic Tilt",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Nằm ngửa, gối gập. Ép lưng dưới xuống sàn bằng cách siết cơ bụng. Giữ 5 giây, thả.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "prayer-stretch",
+      "nameVi": "Kéo Giãn Cầu Nguyện",
+      "nameEn": "Prayer Stretch",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Quỳ gối, ngồi lên gót chân. Duỗi tay về trước xa nhất có thể, hạ ngực xuống. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "sphinx-pose",
+      "nameVi": "Tư Thế Nhân Sư",
+      "nameEn": "Sphinx Pose",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Nằm sấp, chống khuỷu tay dưới vai. Nâng ngực lên nhẹ nhàng. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "standing-back-ext",
+      "nameVi": "Ngửa Lưng Đứng",
+      "nameEn": "Standing Back Extension",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Đứng thẳng, đặt tay lên lưng dưới. Ngửa nhẹ ra sau. Giữ 10 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "supine-twist",
+      "nameVi": "Xoay Người Nằm",
+      "nameEn": "Supine Spinal Twist",
+      "bodyArea": "lower_back",
+      "descriptionVi": "Nằm ngửa, kéo gối phải sang trái qua người. Mở tay phải sang bên. Giữ 25 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "chin-tuck",
+      "nameVi": "Thu Cằm",
+      "nameEn": "Chin Tuck",
+      "bodyArea": "neck",
+      "descriptionVi": "Kéo cằm về phía sau như tạo 'nọng cổ'. Giữ 5 giây, thả. Lặp lại 10 lần.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "levator-scapulae",
+      "nameVi": "Kéo Giãn Cơ Nâng Vai",
+      "nameEn": "Levator Scapulae Stretch",
+      "bodyArea": "neck",
+      "descriptionVi": "Xoay đầu 45 độ sang phải, gập cằm xuống. Dùng tay phải nhẹ nhàng kéo đầu xuống. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "neck-flexion",
+      "nameVi": "Gập Cổ Trước Sau",
+      "nameEn": "Neck Flexion Extension",
+      "bodyArea": "neck",
+      "descriptionVi": "Gập cằm xuống ngực, giữ 10 giây. Ngửa đầu ra sau nhẹ nhàng, giữ 10 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "neck-rotation",
+      "nameVi": "Xoay Cổ",
+      "nameEn": "Neck Rotation",
+      "bodyArea": "neck",
+      "descriptionVi": "Xoay đầu chậm rãi theo vòng tròn, 5 vòng mỗi hướng. Giữ chuyển động nhẹ nhàng.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "sternocleidomastoid",
+      "nameVi": "Kéo Giãn Cơ Ức Đòn Chũm",
+      "nameEn": "SCM Stretch",
+      "bodyArea": "neck",
+      "descriptionVi": "Nghiêng đầu sang phải, xoay nhẹ lên trần nhà. Giữ 15 giây. Đổi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "neck-tilt-side",
+      "nameVi": "Nghiêng Cổ Sang Bên",
+      "nameEn": "Side Neck Tilt",
+      "bodyArea": "neck",
+      "descriptionVi": "Nghiêng đầu sang phải, giữ 20 giây. Đổi bên. Cảm nhận sự kéo giãn dọc theo cổ.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "behind-back-clasp",
+      "nameVi": "Nắm Tay Sau Lưng",
+      "nameEn": "Behind Back Clasp",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Đưa tay phải qua vai, tay trái từ dưới lên. Cố gắng nắm các ngón tay. Giữ 15 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "cross-body-stretch",
+      "nameVi": "Kéo Tay Ngang Ngực",
+      "nameEn": "Cross-Body Shoulder Stretch",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Đưa tay phải ngang ngực, dùng tay trái ép nhẹ. Giữ 20 giây. Đổi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "eagle-arms",
+      "nameVi": "Tay Đại Bàng",
+      "nameEn": "Eagle Arms",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Bắt chéo tay phải dưới tay trái, quấn cẳng tay, lòng bàn tay chạm nhau. Nâng khuỷu tay lên. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "overhead-tricep",
+      "nameVi": "Kéo Giãn Tay Sau Đầu",
+      "nameEn": "Overhead Tricep Stretch",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Đưa tay phải qua đầu, gập khuỷu tay. Dùng tay trái nhẹ nhàng kéo khuỷu tay xuống. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "shoulder-roll",
+      "nameVi": "Xoay Vai",
+      "nameEn": "Shoulder Rolls",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Xoay vai theo vòng tròn lớn, 10 vòng ra trước, 10 vòng ra sau.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "thread-needle-shoulder",
+      "nameVi": "Xỏ Kim Vai",
+      "nameEn": "Thread the Needle (Shoulder)",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Quỳ bốn chân, luồn tay phải dưới người sang trái, hạ vai phải xuống sàn. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "wall-chest-stretch",
+      "nameVi": "Kéo Giãn Ngực Tựa Tường",
+      "nameEn": "Wall Chest Stretch",
+      "bodyArea": "shoulders",
+      "descriptionVi": "Đặt cẳng tay lên tường, xoay người ra xa. Giữ 20 giây mỗi bên.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "cat-cow",
+      "nameVi": "Mèo - Bò",
+      "nameEn": "Cat-Cow Stretch",
+      "bodyArea": "upper_back",
+      "descriptionVi": "Quỳ bốn chân. Hít vào: võng lưng xuống (Bò). Thở ra: cong lưng lên (Mèo). Lặp lại 10 lần.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "child-pose",
+      "nameVi": "Tư Thế Em Bé",
+      "nameEn": "Child's Pose",
+      "bodyArea": "upper_back",
+      "descriptionVi": "Quỳ gối, ngồi lên gót chân. Duỗi tay về trước, hạ trán xuống sàn. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "seated-twist",
+      "nameVi": "Xoay Người Ngồi",
+      "nameEn": "Seated Spinal Twist",
+      "bodyArea": "upper_back",
+      "descriptionVi": "Ngồi thẳng, bắt chéo chân phải qua trái. Xoay thân sang phải, tay trái ôm gối phải. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "thoracic-extension",
+      "nameVi": "Mở Ngực Trên Foam Roller",
+      "nameEn": "Thoracic Extension",
+      "bodyArea": "upper_back",
+      "descriptionVi": "Nằm ngửa trên foam roller (hoặc khăn cuộn) đặt ngang lưng giữa. Mở tay sang hai bên. Giữ 30 giây.",
+      "imageUrl": "NULL"
+    },
+    {
+      "id": "thread-needle-back",
+      "nameVi": "Xỏ Kim Lưng",
+      "nameEn": "Thread the Needle (Back)",
+      "bodyArea": "upper_back",
+      "descriptionVi": "Quỳ bốn chân, luồn tay phải dưới người sang trái. Xoay thân trên, hạ vai xuống. Giữ 20 giây.",
+      "imageUrl": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tnameVi\tnameEn\tbodyArea\tdescriptionVi\timageUrl\ncamel-pose\tTư Thế Lạc Đà\tCamel Pose\tchest\tQuỳ gối, đặt tay lên gót chân phía sau. Đẩy hông về trước, ngửa ngực lên trời. Giữ 15 giây.\tNULL\nchest-opener\tMở Ngực\tChest Opener\tchest\tĐan tay sau lưng, kéo xuống và ra sau. Ưỡn ngực về trước. Giữ 20 giây.\tNULL\ncobra-pose\tTư Thế Rắn Hổ Mang\tCobra Pose\tchest\tNằm sấp, đặt tay dưới vai. Đẩy thân trên lên, giữ hông chạm sàn. Giữ 20 giây.\tNULL\ndoorway-stretch\tKéo Giãn Cửa\tDoorway Stretch\tchest\tĐứng trong khung cửa, đặt hai cẳng tay lên hai bên. Bước một chân về trước, nghiêng người. Giữ 30 giây.\tNULL\ndownward-dog\tChó Úp Mặt\tDownward Dog\tfull_body\tTừ tư thế plank, đẩy hông lên cao tạo hình chữ V ngược. Ép gót chân xuống sàn. Giữ 30 giây.\tNULL\ninchworm\tSâu Đo\tInchworm\tfull_body\tĐứng → Gập người → Bước tay ra trước thành plank → Bước tay về → Đứng. Lặp 5 lần.\tNULL\nragdoll\tBúp Bê Thả Lỏng\tRagdoll Pose\tfull_body\tGập người đứng, nắm khuỷu tay đối diện. Lắc nhẹ sang hai bên. Giữ 30 giây.\tNULL\ncorpse-pose\tTư Thế Xác Chết (Thư Giãn)\tSavasana\tfull_body\tNằm ngửa, tay xuôi hai bên, lòng bàn tay ngửa lên. Nhắm mắt, thở sâu. Giữ 60 giây.\tNULL\nstanding-side-bend\tNghiêng Người Đứng\tStanding Side Bend\tfull_body\tĐứng thẳng, nâng tay phải qua đầu. Nghiêng sang trái. Giữ 20 giây. Đổi bên.\tNULL\nsun-salutation-a\tChào Mặt Trời A\tSun Salutation A\tfull_body\tChuỗi: Đứng → Gập người → Plank → Chaturanga → Rắn hổ mang → Chó úp mặt → Gập người → Đứng. Lặp 3 lần.\tNULL\nworld-greatest\tKéo Giãn Vĩ Đại Nhất\tWorld's Greatest Stretch\tfull_body\tLunge → Xoay người mở tay lên trời → Đặt khuỷu tay xuống → Duỗi chân trước. Mỗi bên 5 lần.\tNULL\nbutterfly-stretch\tBướm\tButterfly Stretch\thips\tNgồi, chạm hai lòng bàn chân vào nhau. Kéo gót chân về phía người. Nhẹ nhàng ép gối xuống. Giữ 30 giây.\tNULL\nfigure-four\tSố 4 Nằm\tFigure Four Stretch\thips\tNằm ngửa, đặt mắt cá chân phải lên gối trái. Kéo gối trái về ngực. Giữ 25 giây.\tNULL\nfrog-stretch\tTư Thế Ếch\tFrog Stretch\thips\tQuỳ bốn chân, mở rộng hai gối ra hai bên. Hạ hông xuống dần. Giữ 30 giây.\tNULL\nhappy-baby\tEm Bé Vui Vẻ\tHappy Baby Pose\thips\tNằm ngửa, nắm lòng bàn chân, kéo gối về phía nách. Lắc nhẹ sang hai bên. Giữ 30 giây.\tNULL\nhip-flexor-lunge\tKéo Giãn Gập Hông\tHip Flexor Lunge\thips\tQuỳ một gối, chân trước gập 90 độ. Đẩy hông về trước. Giữ 25 giây. Đổi bên.\tNULL\nlizard-pose\tTư Thế Thằn Lằn\tLizard Pose\thips\tTừ tư thế lunge, đặt cả hai tay bên trong chân trước. Hạ khuỷu tay xuống nếu có thể. Giữ 25 giây.\tNULL\npigeon-pose\tTư Thế Chim Bồ Câu\tPigeon Pose\thips\tTừ tư thế bốn chân, đưa gối phải về trước giữa hai tay. Duỗi chân trái ra sau. Hạ hông xuống. Giữ 30 giây.\tNULL\nit-band-stretch\tKéo Giãn Dải Chậu Chày\tIT Band Stretch\tlegs\tĐứng, bắt chéo chân phải sau chân trái. Nghiêng người sang trái. Giữ 20 giây.\tNULL\nrunners-lunge\tLunge Chạy Bộ\tRunner's Lunge\tlegs\tBước chân phải về trước vào tư thế lunge sâu. Đặt tay hai bên chân trước. Giữ 25 giây.\tNULL\nseated-forward-fold\tGập Người Ngồi\tSeated Forward Fold\tlegs\tNgồi duỗi thẳng hai chân. Gập người về trước, với tay tới ngón chân. Giữ 30 giây.\tNULL\nstanding-forward-fold\tGập Người Đứng\tStanding Forward Fold\tlegs\tĐứng thẳng, gập người từ hông. Thả tay xuống sàn hoặc ôm khuỷu tay. Giữ 30 giây.\tNULL\nstanding-hamstring\tKéo Giãn Gân Kheo Đứng\tStanding Hamstring Stretch\tlegs\tĐặt chân phải lên bậc thấp, giữ thẳng. Gập người về trước từ hông. Giữ 25 giây.\tNULL\nstanding-quad\tKéo Giãn Đùi Trước\tStanding Quad Stretch\tlegs\tĐứng một chân, kéo gót chân còn lại về mông. Giữ 20 giây. Đổi bên.\tNULL\ncalf-stretch-wall\tKéo Giãn Bắp Chân Tựa Tường\tWall Calf Stretch\tlegs\tĐứng đối diện tường, một chân trước gập gối, chân sau duỗi thẳng. Ép gót chân sau xuống sàn. Giữ 25 giây.\tNULL\nwide-leg-fold\tGập Người Chân Rộng\tWide-Legged Forward Fold\tlegs\tĐứng chân rộng, gập người xuống giữa. Đặt tay xuống sàn. Giữ 25 giây.\tNULL\nknee-to-chest\tÔm Gối Vào Ngực\tKnee to Chest\tlower_back\tNằm ngửa, kéo gối phải vào ngực. Giữ 20 giây. Đổi bên. Sau đó kéo cả hai gối.\tNULL\npelvic-tilt\tNghiêng Xương Chậu\tPelvic Tilt\tlower_back\tNằm ngửa, gối gập. Ép lưng dưới xuống sàn bằng cách siết cơ bụng. Giữ 5 giây, thả.\tNULL\nprayer-stretch\tKéo Giãn Cầu Nguyện\tPrayer Stretch\tlower_back\tQuỳ gối, ngồi lên gót chân. Duỗi tay về trước xa nhất có thể, hạ ngực xuống. Giữ 30 giây.\tNULL\nsphinx-pose\tTư Thế Nhân Sư\tSphinx Pose\tlower_back\tNằm sấp, chống khuỷu tay dưới vai. Nâng ngực lên nhẹ nhàng. Giữ 30 giây.\tNULL\nstanding-back-ext\tNgửa Lưng Đứng\tStanding Back Extension\tlower_back\tĐứng thẳng, đặt tay lên lưng dưới. Ngửa nhẹ ra sau. Giữ 10 giây.\tNULL\nsupine-twist\tXoay Người Nằm\tSupine Spinal Twist\tlower_back\tNằm ngửa, kéo gối phải sang trái qua người. Mở tay phải sang bên. Giữ 25 giây.\tNULL\nchin-tuck\tThu Cằm\tChin Tuck\tneck\tKéo cằm về phía sau như tạo 'nọng cổ'. Giữ 5 giây, thả. Lặp lại 10 lần.\tNULL\nlevator-scapulae\tKéo Giãn Cơ Nâng Vai\tLevator Scapulae Stretch\tneck\tXoay đầu 45 độ sang phải, gập cằm xuống. Dùng tay phải nhẹ nhàng kéo đầu xuống. Giữ 20 giây.\tNULL\nneck-flexion\tGập Cổ Trước Sau\tNeck Flexion Extension\tneck\tGập cằm xuống ngực, giữ 10 giây. Ngửa đầu ra sau nhẹ nhàng, giữ 10 giây.\tNULL\nneck-rotation\tXoay Cổ\tNeck Rotation\tneck\tXoay đầu chậm rãi theo vòng tròn, 5 vòng mỗi hướng. Giữ chuyển động nhẹ nhàng.\tNULL\nsternocleidomastoid\tKéo Giãn Cơ Ức Đòn Chũm\tSCM Stretch\tneck\tNghiêng đầu sang phải, xoay nhẹ lên trần nhà. Giữ 15 giây. Đổi bên.\tNULL\nneck-tilt-side\tNghiêng Cổ Sang Bên\tSide Neck Tilt\tneck\tNghiêng đầu sang phải, giữ 20 giây. Đổi bên. Cảm nhận sự kéo giãn dọc theo cổ.\tNULL\nbehind-back-clasp\tNắm Tay Sau Lưng\tBehind Back Clasp\tshoulders\tĐưa tay phải qua vai, tay trái từ dưới lên. Cố gắng nắm các ngón tay. Giữ 15 giây.\tNULL\ncross-body-stretch\tKéo Tay Ngang Ngực\tCross-Body Shoulder Stretch\tshoulders\tĐưa tay phải ngang ngực, dùng tay trái ép nhẹ. Giữ 20 giây. Đổi bên.\tNULL\neagle-arms\tTay Đại Bàng\tEagle Arms\tshoulders\tBắt chéo tay phải dưới tay trái, quấn cẳng tay, lòng bàn tay chạm nhau. Nâng khuỷu tay lên. Giữ 20 giây.\tNULL\noverhead-tricep\tKéo Giãn Tay Sau Đầu\tOverhead Tricep Stretch\tshoulders\tĐưa tay phải qua đầu, gập khuỷu tay. Dùng tay trái nhẹ nhàng kéo khuỷu tay xuống. Giữ 20 giây.\tNULL\nshoulder-roll\tXoay Vai\tShoulder Rolls\tshoulders\tXoay vai theo vòng tròn lớn, 10 vòng ra trước, 10 vòng ra sau.\tNULL\nthread-needle-shoulder\tXỏ Kim Vai\tThread the Needle (Shoulder)\tshoulders\tQuỳ bốn chân, luồn tay phải dưới người sang trái, hạ vai phải xuống sàn. Giữ 20 giây.\tNULL\nwall-chest-stretch\tKéo Giãn Ngực Tựa Tường\tWall Chest Stretch\tshoulders\tĐặt cẳng tay lên tường, xoay người ra xa. Giữ 20 giây mỗi bên.\tNULL\ncat-cow\tMèo - Bò\tCat-Cow Stretch\tupper_back\tQuỳ bốn chân. Hít vào: võng lưng xuống (Bò). Thở ra: cong lưng lên (Mèo). Lặp lại 10 lần.\tNULL\nchild-pose\tTư Thế Em Bé\tChild's Pose\tupper_back\tQuỳ gối, ngồi lên gót chân. Duỗi tay về trước, hạ trán xuống sàn. Giữ 30 giây.\tNULL\nseated-twist\tXoay Người Ngồi\tSeated Spinal Twist\tupper_back\tNgồi thẳng, bắt chéo chân phải qua trái. Xoay thân sang phải, tay trái ôm gối phải. Giữ 20 giây.\tNULL\nthoracic-extension\tMở Ngực Trên Foam Roller\tThoracic Extension\tupper_back\tNằm ngửa trên foam roller (hoặc khăn cuộn) đặt ngang lưng giữa. Mở tay sang hai bên. Giữ 30 giây.\tNULL\nthread-needle-back\tXỏ Kim Lưng\tThread the Needle (Back)\tupper_back\tQuỳ bốn chân, luồn tay phải dưới người sang trái. Xoay thân trên, hạ vai xuống. Giữ 20 giây.\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1558
+}

@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, name_vi, name_en, body_area, description_vi FROM stretch_exercises ORDER BY body_area, name_en;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT id, name_vi, name_en, body_area, description_vi FROM stretch_exercises ORDER BY body_area, name_en;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'name_vi' in 'field list'"
+  ]
+}

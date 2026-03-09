@@ -139,3 +139,10 @@
 - [x] Integration with existing BottomNav (add Stretching tab)
 - [x] Progress tracking: flexibility index, streaks, completion
 - [ ] Home page integration: show both Kegel + Stretching progress (pending)
+
+## Stretching Exercise Illustrations
+- [x] Query all 50 exercises from database
+- [x] Generate AI illustrations for each exercise (50 images)
+- [x] Upload all images to CDN (50/50)
+- [x] Update database imageUrl field for each exercise (50/50)
+- [x] Update StretchSession UI to display exercise images
