@@ -48,9 +48,17 @@ export default function MeditationSession() {
     { enabled: !isNaN(sessionId) }
   );
 
+  const logActivity = trpc.gamification.logActivity.useMutation();
   const completeMutation = trpc.meditation.complete.useMutation({
     onSuccess: () => {
       toast.success("Hoàn thành! 🧘");
+      logActivity.mutate({
+        activityType: 'meditation_session',
+        pillar: 'mind',
+        xpEarned: Math.min(40, 15 + Math.floor((session?.durationSeconds || 0) / 60) * 3),
+        sourceId: String(sessionId),
+        metadata: { sessionId, programId: session?.programId },
+      });
     },
   });
 

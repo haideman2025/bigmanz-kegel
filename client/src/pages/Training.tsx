@@ -9,6 +9,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, useParams, useSearch } from "wouter";
+import { trpc } from "@/lib/trpc";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -44,6 +45,7 @@ export default function Training() {
   const [, navigate] = useLocation();
   const searchString = useSearch();
   const { getProgram, completeSession, progress, programs } = useExercise();
+  const logActivity = trpc.gamification.logActivity.useMutation();
   const showGuide = new URLSearchParams(searchString).get("guide") === "1";
 
   const programId =
@@ -77,6 +79,13 @@ export default function Training() {
       showGuideFirst={showGuide}
       onComplete={(duration) => {
         completeSession(program.id, duration);
+        logActivity.mutate({
+          activityType: 'kegel_session',
+          pillar: 'body',
+          xpEarned: Math.min(50, 10 + Math.floor(duration / 60) * 5),
+          sourceId: program.id,
+          metadata: { duration, programId: program.id },
+        });
       }}
       onExit={() => navigate("/")}
     />

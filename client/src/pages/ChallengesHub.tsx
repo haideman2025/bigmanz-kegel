@@ -53,6 +53,7 @@ export default function ChallengesHub() {
     },
   });
 
+  const logActivity = trpc.gamification.logActivity.useMutation();
   const checkInMutation = trpc.challenges.checkIn.useMutation({
     onSuccess: (data) => {
       if (data?.alreadyCheckedIn) {
@@ -60,6 +61,11 @@ export default function ChallengesHub() {
       } else {
         toast.success("Check-in thành công! 💪");
         refetchActive();
+        logActivity.mutate({
+          activityType: 'challenge_checkin',
+          pillar: 'discipline',
+          xpEarned: 25,
+        });
       }
     },
   });

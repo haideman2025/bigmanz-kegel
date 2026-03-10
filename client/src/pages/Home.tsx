@@ -26,6 +26,8 @@ import {
   Target,
   Activity,
   CalendarDays,
+  TrendingUp,
+  Award,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useExercise } from "@/contexts/ExerciseContext";
@@ -463,6 +465,19 @@ export default function Home() {
         </motion.div>
       </div>
 
+      {/* XP Level & Growth Widget */}
+      {isAuthenticated && (
+        <div className="relative z-10 px-4 mt-4">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.68 }}
+          >
+            <XpWidget />
+          </motion.div>
+        </div>
+      )}
+
       {/* Daily Missions */}
       {assessed && (
         <div className="relative z-10 px-4 mt-4">
@@ -635,5 +650,87 @@ function StatCard({
       <p className="text-foreground font-bold text-sm font-number">{value}</p>
       <p className="text-muted-foreground text-[9px] mt-0.5">{label}</p>
     </div>
+  );
+}
+
+
+function XpWidget() {
+  const { data: xpData } = trpc.gamification.xpLevel.useQuery();
+  const [, navigate] = useLocation();
+
+  if (!xpData) return null;
+
+  const PILLARS = [
+    { key: "bodyXp" as const, label: "Thân", color: "oklch(0.72 0.18 160)" },
+    { key: "mindXp" as const, label: "Tâm", color: "oklch(0.70 0.14 270)" },
+    { key: "knowledgeXp" as const, label: "Trí", color: "oklch(0.72 0.15 230)" },
+    { key: "disciplineXp" as const, label: "Kỷ luật", color: "oklch(0.75 0.15 60)" },
+  ];
+
+  const maxXp = Math.max(xpData.bodyXp, xpData.mindXp, xpData.knowledgeXp, xpData.disciplineXp, 1);
+
+  return (
+    <button onClick={() => navigate("/calendar")} className="w-full text-left active:scale-[0.99] transition-transform">
+      <div className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm"
+              style={{ background: "oklch(0.72 0.15 195 / 0.15)", color: "oklch(0.72 0.15 195)" }}>
+              {xpData.level}
+            </div>
+            <div>
+              <p className="text-xs font-bold font-display">Level {xpData.level}</p>
+              <p className="text-[9px] text-muted-foreground">{xpData.totalXp} XP tổng</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <Flame className="w-3.5 h-3.5" style={{ color: "oklch(0.70 0.18 30)" }} />
+              <span className="text-xs font-bold" style={{ color: "oklch(0.70 0.18 30)" }}>
+                {xpData.currentStreak}
+              </span>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+          </div>
+        </div>
+
+        {/* XP Progress bar */}
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[9px] text-muted-foreground">Tiến trình</span>
+            <span className="text-[9px] text-muted-foreground">{xpData.xpProgress}%</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg, oklch(0.72 0.15 195), oklch(0.65 0.20 170))" }}
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.max(2, xpData.xpProgress)}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+            />
+          </div>
+        </div>
+
+        {/* Pillar radar mini */}
+        <div className="grid grid-cols-4 gap-2">
+          {PILLARS.map(p => {
+            const xp = xpData[p.key] as number;
+            return (
+              <div key={p.key} className="text-center">
+                <div className="h-1 rounded-full bg-muted overflow-hidden mb-1">
+                  <div className="h-full rounded-full" style={{
+                    width: `${Math.max(5, (xp / maxXp) * 100)}%`,
+                    background: p.color,
+                    opacity: 0.7,
+                  }} />
+                </div>
+                <span className="text-[9px] font-medium" style={{ color: p.color }}>{p.label}</span>
+                <span className="text-[8px] text-muted-foreground block">{xp}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </button>
   );
 }

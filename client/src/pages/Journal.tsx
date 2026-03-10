@@ -61,10 +61,18 @@ export default function Journal() {
     { enabled: isAuthenticated }
   );
 
+  const logActivity = trpc.gamification.logActivity.useMutation();
   const saveMutation = trpc.journal.save.useMutation({
     onSuccess: () => {
       toast.success("Đã lưu nhật ký! ✍️");
       refetch();
+      logActivity.mutate({
+        activityType: 'journal_entry',
+        pillar: 'mind',
+        xpEarned: 20,
+        sourceId: selectedDate,
+        metadata: { type: activeTab, date: selectedDate },
+      });
     },
     onError: () => {
       toast.error("Lỗi khi lưu");

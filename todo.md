@@ -217,3 +217,25 @@
 - [x] Tip bubble auto-shows after 5s, conversation history (20 msg max)
 - [x] Update Home page coach branding: DEPTH COACH™ → ANH MANZ
 - [x] Write vitest tests for all 3 improvements (16 tests, 85 total passing)
+
+## Gamification Command Center + Growth Loop System
+- [x] Audit: calendar, gamification, challenges, progress systems
+- [x] Database: growth_activities, user_xp_levels, badges, user_badges, growth_loops tables
+- [x] Database: 30 badges seeded across 6 categories (sessions, streak, pillar, growth, social, milestone)
+- [x] Backend: XP award engine (logGrowthActivity with auto-level calculation)
+- [x] Backend: Level progression system (sqrt formula, 4-pillar XP tracking)
+- [x] Backend: Badge/achievement unlock engine (checkAndUnlockBadges)
+- [x] Backend: Growth loop tracking (Learn→Practice→Develop→Repeat cycles per pillar)
+- [x] Backend: Unified daily summary API (getUnifiedDailySummary)
+- [x] Frontend: Calendar upgraded to 3-tab Command Center (Lịch, Phát triển, Huy hiệu)
+- [x] Frontend: Calendar daily view - timeline with activity type icons + XP earned
+- [x] Frontend: Growth Loop dashboard - 4 pillar cards with phase progress bars
+- [x] Frontend: XP Level widget on Home page (level, streak, 4-pillar progress bars)
+- [x] Frontend: Badge catalog with rarity colors and unlock status
+- [x] Integrate XP awards into Kegel training completion (+10-50 XP body)
+- [x] Integrate XP awards into Meditation completion (+15-40 XP mind)
+- [x] Integrate XP awards into Journal entries (+20 XP mind)
+- [x] Integrate XP awards into Challenge check-ins (+25 XP discipline)
+- [x] Integrate XP awards into Academy lesson completion (+50 XP knowledge)
+- [ ] Integrate XP awards into Stretching completion (pending)
+- [x] Write vitest tests for gamification engine (16 tests, 101 total passing)

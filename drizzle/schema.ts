@@ -521,3 +521,94 @@ export const habitCalendar = mysqlTable("habit_calendar", {
 });
 
 export type HabitCalendarEntry = typeof habitCalendar.$inferSelect;
+
+// ========== UNIFIED GAMIFICATION SYSTEM ==========
+
+/**
+ * Growth activities — log every XP-earning action across the app.
+ * Central event log for the gamification engine.
+ */
+export const growthActivities = mysqlTable("growth_activities", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  activityType: mysqlEnum("activityType", [
+    "kegel_session", "meditation_session", "stretch_session",
+    "journal_entry", "challenge_checkin", "routine_complete",
+    "lesson_complete", "course_complete", "assessment_complete",
+    "streak_milestone", "loop_complete", "daily_login",
+  ]).notNull(),
+  sourceId: varchar("sourceId", { length: 128 }), // programId, lessonId, challengeId, etc.
+  xpEarned: int("xpEarned").notNull().default(0),
+  pillar: mysqlEnum("pillar", ["body", "mind", "knowledge", "discipline"]).notNull(),
+  metadata: json("metadata"), // { duration, score, level, etc. }
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GrowthActivity = typeof growthActivities.$inferSelect;
+
+/**
+ * User XP & Level — unified progression system.
+ * Level formula: level = floor(sqrt(totalXP / 100)) + 1
+ */
+export const userXpLevels = mysqlTable("user_xp_levels", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  totalXp: int("totalXp").notNull().default(0),
+  level: int("level").notNull().default(1),
+  bodyXp: int("bodyXp").notNull().default(0),
+  mindXp: int("mindXp").notNull().default(0),
+  knowledgeXp: int("knowledgeXp").notNull().default(0),
+  disciplineXp: int("disciplineXp").notNull().default(0),
+  currentStreak: int("currentStreak").notNull().default(0),
+  longestStreak: int("longestStreak").notNull().default(0),
+  lastActiveDate: varchar("lastActiveDate", { length: 10 }), // YYYY-MM-DD
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type UserXpLevel = typeof userXpLevels.$inferSelect;
+
+/**
+ * Badges — unlockable achievements with categories.
+ */
+export const badges = mysqlTable("badges", {
+  id: int("id").autoincrement().primaryKey(),
+  badgeId: varchar("badgeId", { length: 64 }).notNull(),
+  titleVi: varchar("titleVi", { length: 100 }).notNull(),
+  descriptionVi: varchar("descriptionVi", { length: 255 }).notNull(),
+  icon: varchar("icon", { length: 32 }).notNull(), // lucide icon name
+  color: varchar("color", { length: 32 }).notNull(),
+  category: mysqlEnum("category", ["streak", "sessions", "pillar", "challenge", "loop", "special"]).notNull(),
+  requirement: json("requirement").notNull(), // { type: "streak", value: 7 }
+  xpReward: int("xpReward").notNull().default(50),
+  rarity: mysqlEnum("rarity", ["common", "rare", "epic", "legendary"]).notNull().default("common"),
+});
+export type Badge = typeof badges.$inferSelect;
+
+/**
+ * User badges — tracks which badges a user has unlocked.
+ */
+export const userBadges = mysqlTable("user_badges", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  badgeId: varchar("badgeId", { length: 64 }).notNull(),
+  unlockedAt: timestamp("unlockedAt").defaultNow().notNull(),
+});
+export type UserBadge = typeof userBadges.$inferSelect;
+
+/**
+ * Growth loops — tracks Learn→Practice→Develop→Repeat cycles.
+ * Each loop represents a complete growth cycle in one pillar.
+ */
+export const growthLoops = mysqlTable("growth_loops", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  pillar: mysqlEnum("pillar", ["body", "mind", "knowledge", "discipline"]).notNull(),
+  loopNumber: int("loopNumber").notNull().default(1), // which iteration
+  phase: mysqlEnum("phase", ["learn", "practice", "develop", "complete"]).notNull().default("learn"),
+  learnProgress: int("learnProgress").notNull().default(0), // 0-100
+  practiceProgress: int("practiceProgress").notNull().default(0), // 0-100
+  developProgress: int("developProgress").notNull().default(0), // 0-100
+  startedAt: timestamp("startedAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+  xpEarned: int("xpEarned").notNull().default(0),
+});
+export type GrowthLoop = typeof growthLoops.$inferSelect;

@@ -195,11 +195,18 @@ export default function LessonViewer() {
     { enabled: !!lesson?.courseId }
   );
 
+  const logActivity = trpc.gamification.logActivity.useMutation();
   const completeMutation = trpc.academy.completeLesson.useMutation({
     onSuccess: (result) => {
       if (!result.alreadyCompleted) {
         toast.success(`+${lesson?.xpReward || 50} XP`, {
           description: "Bài học hoàn thành!",
+        });
+        logActivity.mutate({
+          activityType: 'lesson_complete',
+          pillar: 'knowledge',
+          xpEarned: lesson?.xpReward || 50,
+          sourceId: String(lessonId),
         });
       }
       utils.academy.userProgress.invalidate();

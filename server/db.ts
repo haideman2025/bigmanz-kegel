@@ -1,6 +1,6 @@
 import { eq, asc, and, sql, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats, stretchPrograms, stretchExercises, stretchProgramDays, stretchDayExercises, userStretchAssessments, userStretchProgress, userSubscriptions } from "../drizzle/schema";
+import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats, stretchPrograms, stretchExercises, stretchProgramDays, stretchDayExercises, userStretchAssessments, userStretchProgress, userSubscriptions, growthActivities, userXpLevels, badges, userBadges, growthLoops } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -974,4 +974,378 @@ export async function addChallengeToCalendar(
   }
 
   return { count: entries.length };
+}
+
+
+// ============================================================
+// UNIFIED GAMIFICATION ENGINE
+// ============================================================
+
+/** Calculate level from total XP: level = floor(sqrt(totalXP / 100)) + 1 */
+function calculateLevel(totalXp: number): number {
+  return Math.floor(Math.sqrt(totalXp / 100)) + 1;
+}
+
+/** XP required for next level */
+function xpForLevel(level: number): number {
+  return level * level * 100;
+}
+
+/** Log a growth activity and award XP */
+export async function logGrowthActivity(
+  userId: number,
+  activityType: "kegel_session" | "meditation_session" | "stretch_session" | "journal_entry" | "challenge_checkin" | "routine_complete" | "lesson_complete" | "course_complete" | "assessment_complete" | "streak_milestone" | "loop_complete" | "daily_login",
+  pillar: "body" | "mind" | "knowledge" | "discipline",
+  xpEarned: number,
+  sourceId?: string,
+  metadata?: Record<string, unknown>
+) {
+  const db = await getDb();
+  if (!db) return null;
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Insert activity log
+  await db.insert(growthActivities).values({
+    userId, activityType, pillar, xpEarned,
+    sourceId: sourceId || null,
+    metadata: metadata || null,
+    date: today,
+  });
+
+  // Update user XP & level
+  const existing = await db.select().from(userXpLevels).where(eq(userXpLevels.userId, userId)).limit(1);
+
+  if (existing.length === 0) {
+    // Create new record
+    const pillarXp = { bodyXp: 0, mindXp: 0, knowledgeXp: 0, disciplineXp: 0 };
+    const pillarKey = `${pillar}Xp` as keyof typeof pillarXp;
+    pillarXp[pillarKey] = xpEarned;
+    const totalXp = xpEarned;
+    const level = calculateLevel(totalXp);
+
+    await db.insert(userXpLevels).values({
+      userId, totalXp, level,
+      ...pillarXp,
+      currentStreak: 1,
+      longestStreak: 1,
+      lastActiveDate: today,
+    });
+    return { totalXp, level, xpEarned, levelUp: level > 1, newLevel: level };
+  }
+
+  const current = existing[0];
+  const newTotalXp = current.totalXp + xpEarned;
+  const newLevel = calculateLevel(newTotalXp);
+  const levelUp = newLevel > current.level;
+
+  // Update streak
+  let newStreak = current.currentStreak;
+  let newLongest = current.longestStreak;
+  if (current.lastActiveDate) {
+    const lastDate = new Date(current.lastActiveDate);
+    const todayDate = new Date(today);
+    const diffDays = Math.floor((todayDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays === 1) {
+      newStreak = current.currentStreak + 1;
+    } else if (diffDays > 1) {
+      newStreak = 1;
+    }
+    // Same day = keep streak
+  } else {
+    newStreak = 1;
+  }
+  newLongest = Math.max(newLongest, newStreak);
+
+  // Build pillar XP update
+  const pillarField = `${pillar}Xp` as "bodyXp" | "mindXp" | "knowledgeXp" | "disciplineXp";
+  const pillarUpdate: Record<string, unknown> = {
+    totalXp: newTotalXp,
+    level: newLevel,
+    currentStreak: newStreak,
+    longestStreak: newLongest,
+    lastActiveDate: today,
+  };
+  pillarUpdate[pillarField] = (current as Record<string, unknown>)[pillarField] as number + xpEarned;
+
+  await db.update(userXpLevels)
+    .set(pillarUpdate)
+    .where(eq(userXpLevels.userId, userId));
+
+  return { totalXp: newTotalXp, level: newLevel, xpEarned, levelUp, newLevel: levelUp ? newLevel : undefined };
+}
+
+/** Get user's XP and level data */
+export async function getUserXpLevel(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(userXpLevels).where(eq(userXpLevels.userId, userId)).limit(1);
+  if (rows.length === 0) {
+    return {
+      totalXp: 0, level: 1,
+      bodyXp: 0, mindXp: 0, knowledgeXp: 0, disciplineXp: 0,
+      currentStreak: 0, longestStreak: 0,
+      nextLevelXp: xpForLevel(2),
+      xpProgress: 0,
+    };
+  }
+  const r = rows[0];
+  return {
+    ...r,
+    nextLevelXp: xpForLevel(r.level + 1),
+    xpProgress: Math.round(((r.totalXp - xpForLevel(r.level)) / (xpForLevel(r.level + 1) - xpForLevel(r.level))) * 100),
+  };
+}
+
+/** Get recent growth activities for a user */
+export async function getGrowthActivities(userId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(growthActivities)
+    .where(eq(growthActivities.userId, userId))
+    .orderBy(desc(growthActivities.createdAt))
+    .limit(limit);
+}
+
+/** Get daily activity summary for calendar display */
+export async function getDailyActivitySummary(userId: number, startDate: string, endDate: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({
+    date: growthActivities.date,
+    totalXp: sql<number>`SUM(${growthActivities.xpEarned})`,
+    activityCount: sql<number>`COUNT(*)`,
+    pillars: sql<string>`GROUP_CONCAT(DISTINCT ${growthActivities.pillar})`,
+    types: sql<string>`GROUP_CONCAT(DISTINCT ${growthActivities.activityType})`,
+  }).from(growthActivities)
+    .where(and(
+      eq(growthActivities.userId, userId),
+      sql`${growthActivities.date} >= ${startDate}`,
+      sql`${growthActivities.date} <= ${endDate}`,
+    ))
+    .groupBy(growthActivities.date)
+    .orderBy(asc(growthActivities.date));
+}
+
+/** Get activities for a specific date */
+export async function getActivitiesByDate(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(growthActivities)
+    .where(and(
+      eq(growthActivities.userId, userId),
+      eq(growthActivities.date, date),
+    ))
+    .orderBy(asc(growthActivities.createdAt));
+}
+
+/** Get all badges */
+export async function getAllBadges() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(badges).orderBy(asc(badges.id));
+}
+
+/** Get user's unlocked badges */
+export async function getUserBadges(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userBadges)
+    .where(eq(userBadges.userId, userId))
+    .orderBy(desc(userBadges.unlockedAt));
+}
+
+/** Unlock a badge for user (idempotent) */
+export async function unlockBadge(userId: number, badgeId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  // Check if already unlocked
+  const existing = await db.select().from(userBadges)
+    .where(and(eq(userBadges.userId, userId), eq(userBadges.badgeId, badgeId)))
+    .limit(1);
+  if (existing.length > 0) return { alreadyUnlocked: true };
+
+  await db.insert(userBadges).values({ userId, badgeId });
+
+  // Get badge details for XP reward
+  const badgeRows = await db.select().from(badges).where(eq(badges.badgeId, badgeId)).limit(1);
+  return { unlocked: true, badge: badgeRows[0] || null };
+}
+
+/** Check and unlock eligible badges for a user */
+export async function checkAndUnlockBadges(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const allBadges = await getAllBadges();
+  const userBadgeRows = await getUserBadges(userId);
+  const unlockedIds = new Set(userBadgeRows.map(b => b.badgeId));
+  const xpData = await getUserXpLevel(userId);
+  if (!xpData) return [];
+
+  const newlyUnlocked: Array<{ badgeId: string; titleVi: string; rarity: string; xpReward: number }> = [];
+
+  for (const badge of allBadges) {
+    if (unlockedIds.has(badge.badgeId)) continue;
+
+    const req = badge.requirement as Record<string, unknown>;
+    let shouldUnlock = false;
+
+    switch (req.type) {
+      case "streak":
+        shouldUnlock = xpData.currentStreak >= (req.value as number);
+        break;
+      case "total_sessions": {
+        const activities = await getGrowthActivities(userId, 1000);
+        const sessionTypes = ["kegel_session", "meditation_session", "stretch_session"];
+        const sessionCount = activities.filter(a => sessionTypes.includes(a.activityType)).length;
+        shouldUnlock = sessionCount >= (req.value as number);
+        break;
+      }
+      case "pillar_xp": {
+        const pillarKey = `${req.pillar}Xp` as keyof typeof xpData;
+        shouldUnlock = (xpData[pillarKey] as number) >= (req.value as number);
+        break;
+      }
+      case "all_pillars_xp":
+        shouldUnlock = xpData.bodyXp >= (req.value as number) &&
+          xpData.mindXp >= (req.value as number) &&
+          xpData.knowledgeXp >= (req.value as number) &&
+          xpData.disciplineXp >= (req.value as number);
+        break;
+      case "level":
+        shouldUnlock = xpData.level >= (req.value as number);
+        break;
+      // Other types can be checked contextually
+    }
+
+    if (shouldUnlock) {
+      await unlockBadge(userId, badge.badgeId);
+      newlyUnlocked.push({
+        badgeId: badge.badgeId,
+        titleVi: badge.titleVi,
+        rarity: badge.rarity,
+        xpReward: badge.xpReward,
+      });
+    }
+  }
+
+  return newlyUnlocked;
+}
+
+// ============================================================
+// GROWTH LOOPS
+// ============================================================
+
+/** Get or create active growth loop for a pillar */
+export async function getActiveGrowthLoop(userId: number, pillar: "body" | "mind" | "knowledge" | "discipline") {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Find active (non-complete) loop
+  const active = await db.select().from(growthLoops)
+    .where(and(
+      eq(growthLoops.userId, userId),
+      eq(growthLoops.pillar, pillar),
+      sql`${growthLoops.phase} != 'complete'`,
+    ))
+    .orderBy(desc(growthLoops.id))
+    .limit(1);
+
+  if (active.length > 0) return active[0];
+
+  // Count completed loops for this pillar
+  const completed = await db.select({ count: sql<number>`COUNT(*)` })
+    .from(growthLoops)
+    .where(and(
+      eq(growthLoops.userId, userId),
+      eq(growthLoops.pillar, pillar),
+      eq(growthLoops.phase, "complete"),
+    ));
+
+  const loopNumber = (completed[0]?.count || 0) + 1;
+
+  // Create new loop
+  await db.insert(growthLoops).values({
+    userId, pillar, loopNumber, phase: "learn",
+    learnProgress: 0, practiceProgress: 0, developProgress: 0,
+  });
+
+  const newLoop = await db.select().from(growthLoops)
+    .where(and(eq(growthLoops.userId, userId), eq(growthLoops.pillar, pillar)))
+    .orderBy(desc(growthLoops.id))
+    .limit(1);
+
+  return newLoop[0] || null;
+}
+
+/** Update growth loop progress */
+export async function updateGrowthLoopProgress(
+  userId: number,
+  pillar: "body" | "mind" | "knowledge" | "discipline",
+  phase: "learn" | "practice" | "develop",
+  progressIncrement: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const loop = await getActiveGrowthLoop(userId, pillar);
+  if (!loop) return null;
+
+  const progressField = `${phase}Progress` as "learnProgress" | "practiceProgress" | "developProgress";
+  const currentProgress = loop[progressField];
+  const newProgress = Math.min(100, currentProgress + progressIncrement);
+
+  const updateData: Record<string, unknown> = {};
+  updateData[progressField] = newProgress;
+
+  // Auto-advance phase
+  if (newProgress >= 100) {
+    const phaseOrder = ["learn", "practice", "develop"];
+    const currentIdx = phaseOrder.indexOf(phase);
+    if (currentIdx < phaseOrder.length - 1) {
+      updateData.phase = phaseOrder[currentIdx + 1];
+    } else {
+      // All phases complete → mark loop complete
+      updateData.phase = "complete";
+      updateData.completedAt = new Date();
+    }
+  }
+
+  await db.update(growthLoops)
+    .set(updateData)
+    .where(eq(growthLoops.id, loop.id));
+
+  const isComplete = updateData.phase === "complete";
+  return { loopId: loop.id, phase: updateData.phase || loop.phase, newProgress, isComplete, loopNumber: loop.loopNumber };
+}
+
+/** Get all growth loops for a user */
+export async function getUserGrowthLoops(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(growthLoops)
+    .where(eq(growthLoops.userId, userId))
+    .orderBy(desc(growthLoops.id));
+}
+
+/** Get unified daily summary for calendar (combines habits + activities) */
+export async function getUnifiedDailySummary(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return { activities: [], habits: [], xpTotal: 0, pillarsActive: [] };
+
+  const [activities, habits] = await Promise.all([
+    getActivitiesByDate(userId, date),
+    db.select().from(
+      // Import habitCalendar inline
+      (await import("../drizzle/schema")).habitCalendar
+    ).where(and(
+      eq((await import("../drizzle/schema")).habitCalendar.userId, userId),
+      eq((await import("../drizzle/schema")).habitCalendar.date, date),
+    )),
+  ]);
+
+  const xpTotal = activities.reduce((sum, a) => sum + a.xpEarned, 0);
+  const pillarsActive = Array.from(new Set(activities.map(a => a.pillar)));
+
+  return { activities, habits, xpTotal, pillarsActive };
 }

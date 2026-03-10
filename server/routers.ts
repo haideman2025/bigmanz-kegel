@@ -26,6 +26,11 @@ import {
   getChallengeGuides, getChallengeGuideByDay,
   getHabitCalendarEntries, getHabitCalendarByDate, addHabitToCalendar,
   addRecurringHabits, toggleHabitCompletion, deleteHabitEntry, addChallengeToCalendar,
+  // Gamification engine
+  logGrowthActivity, getUserXpLevel, getGrowthActivities, getDailyActivitySummary,
+  getActivitiesByDate, getAllBadges, getUserBadges, checkAndUnlockBadges,
+  getActiveGrowthLoop, updateGrowthLoopProgress, getUserGrowthLoops,
+  getUnifiedDailySummary,
 } from "./db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -640,6 +645,105 @@ ${input.context?.recentActivity ? `Hoạt động gần đây: ${input.context.r
 
     users: adminProcedure.query(async () => {
       return getAllUsersWithAssessments();
+    }),
+  }),
+
+  // ========== GAMIFICATION ENGINE ==========
+  gamification: router({
+    // Get user XP, level, streaks
+    xpLevel: protectedProcedure.query(async ({ ctx }) => {
+      return getUserXpLevel(ctx.user.id);
+    }),
+
+    // Log activity and earn XP
+    logActivity: protectedProcedure
+      .input(z.object({
+        activityType: z.enum([
+          'kegel_session', 'meditation_session', 'stretch_session',
+          'journal_entry', 'challenge_checkin', 'routine_complete',
+          'lesson_complete', 'course_complete', 'assessment_complete',
+          'streak_milestone', 'loop_complete', 'daily_login',
+        ]),
+        pillar: z.enum(['body', 'mind', 'knowledge', 'discipline']),
+        xpEarned: z.number().min(1).max(500),
+        sourceId: z.string().optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await logGrowthActivity(
+          ctx.user.id, input.activityType, input.pillar, input.xpEarned,
+          input.sourceId, input.metadata as Record<string, unknown> | undefined
+        );
+        // Check for new badges
+        const newBadges = await checkAndUnlockBadges(ctx.user.id);
+        return { ...result, newBadges };
+      }),
+
+    // Get recent activities
+    activities: protectedProcedure
+      .input(z.object({ limit: z.number().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getGrowthActivities(ctx.user.id, input?.limit ?? 50);
+      }),
+
+    // Get daily summary for calendar
+    dailySummary: protectedProcedure
+      .input(z.object({ startDate: z.string(), endDate: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getDailyActivitySummary(ctx.user.id, input.startDate, input.endDate);
+      }),
+
+    // Get unified daily view (activities + habits)
+    dayDetail: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getUnifiedDailySummary(ctx.user.id, input.date);
+      }),
+
+    // Get all badges (catalog)
+    allBadges: publicProcedure.query(async () => {
+      return getAllBadges();
+    }),
+
+    // Get user's unlocked badges
+    myBadges: protectedProcedure.query(async ({ ctx }) => {
+      return getUserBadges(ctx.user.id);
+    }),
+
+    // Check and unlock eligible badges
+    checkBadges: protectedProcedure.mutation(async ({ ctx }) => {
+      return checkAndUnlockBadges(ctx.user.id);
+    }),
+
+    // Get active growth loop for a pillar
+    growthLoop: protectedProcedure
+      .input(z.object({ pillar: z.enum(['body', 'mind', 'knowledge', 'discipline']) }))
+      .query(async ({ ctx, input }) => {
+        return getActiveGrowthLoop(ctx.user.id, input.pillar);
+      }),
+
+    // Update growth loop progress
+    updateLoop: protectedProcedure
+      .input(z.object({
+        pillar: z.enum(['body', 'mind', 'knowledge', 'discipline']),
+        phase: z.enum(['learn', 'practice', 'develop']),
+        progressIncrement: z.number().min(1).max(100),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await updateGrowthLoopProgress(
+          ctx.user.id, input.pillar, input.phase, input.progressIncrement
+        );
+        if (result?.isComplete) {
+          // Award XP for loop completion
+          await logGrowthActivity(ctx.user.id, 'loop_complete', input.pillar, 200, `loop_${result.loopNumber}`);
+          await checkAndUnlockBadges(ctx.user.id);
+        }
+        return result;
+      }),
+
+    // Get all user growth loops
+    allLoops: protectedProcedure.query(async ({ ctx }) => {
+      return getUserGrowthLoops(ctx.user.id);
     }),
   }),
 });
