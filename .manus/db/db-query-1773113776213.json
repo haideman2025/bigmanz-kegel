@@ -1,0 +1,25 @@
+{
+  "query": "SELECT COUNT(*) as count FROM stretch_programs; SELECT COUNT(*) as count FROM stretch_exercises; SELECT COUNT(*) as count FROM stretch_program_days;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT COUNT(*) as count FROM stretch_programs; SELECT COUNT(*) as count FROM stretch_exercises; SELECT COUNT(*) as count FROM stretch_program_days;",
+  "rows": [
+    {
+      "count": "5"
+    },
+    {
+      "count": "count"
+    },
+    {
+      "count": "50"
+    },
+    {
+      "count": "count"
+    },
+    {
+      "count": "140"
+    }
+  ],
+  "messages": [],
+  "stdout": "count\n5\ncount\n50\ncount\n140\n",
+  "stderr": "",
+  "execution_time_ms": 2091
+}

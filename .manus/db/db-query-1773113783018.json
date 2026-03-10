@@ -1,0 +1,26 @@
+{
+  "query": "SELECT 'stretch_programs' as tbl, COUNT(*) as cnt FROM stretch_programs UNION ALL SELECT 'stretch_exercises', COUNT(*) FROM stretch_exercises UNION ALL SELECT 'stretch_program_days', COUNT(*) FROM stretch_program_days UNION ALL SELECT 'stretch_day_exercises', COUNT(*) FROM stretch_day_exercises",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT 'stretch_programs' as tbl, COUNT(*) as cnt FROM stretch_programs UNION ALL SELECT 'stretch_exercises', COUNT(*) FROM stretch_exercises UNION ALL SELECT 'stretch_program_days', COUNT(*) FROM stretch_program_days UNION ALL SELECT 'stretch_day_exercises', COUNT(*) FROM stretch_day_exercises",
+  "rows": [
+    {
+      "tbl": "stretch_program_days",
+      "cnt": "140"
+    },
+    {
+      "tbl": "stretch_programs",
+      "cnt": "5"
+    },
+    {
+      "tbl": "stretch_exercises",
+      "cnt": "50"
+    },
+    {
+      "tbl": "stretch_day_exercises",
+      "cnt": "947"
+    }
+  ],
+  "messages": [],
+  "stdout": "tbl\tcnt\nstretch_program_days\t140\nstretch_programs\t5\nstretch_exercises\t50\nstretch_day_exercises\t947\n",
+  "stderr": "",
+  "execution_time_ms": 1571
+}

@@ -188,3 +188,6 @@
 - [x] Update Home page with Calendar quick access (5-column grid)
 - [x] Update BottomNav to include Calendar tab (replaced Trí with Lịch)
 - [x] Write vitest tests for challenge guides + habit calendar (11 tests, 69 total passing)
+
+## Stretching Integration into Programs
+- [x] Add "Giãn cơ" tab to Programs page (tab Thân) with stretch programs listing
