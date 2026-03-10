@@ -172,3 +172,19 @@
 - [ ] Frontend: Age-based pricing/upgrade page (pending)
 - [x] Update BottomNav with new navigation structure (Trang chủ, Thân, Tâm, Thử thách, Trí)
 - [x] Write vitest tests for all new features (20 tests passing)
+
+## Challenge Detailed Guides + Habit Calendar
+- [x] Database: challenge_guides table (day-by-day guide content with images)
+- [x] Database: habit_calendar table (user's scheduled habits)
+- [x] Seed: detailed Vietnamese guide content for all 10 challenges (overview + 21 days = 220 records)
+- [x] Generate: challenge guide illustrations (10 hero images)
+- [x] Upload illustrations to CDN (10/10)
+- [x] tRPC API: challenge guide procedures (guides, byDay)
+- [x] tRPC API: habit calendar procedures (entries, byDate, add, addRecurring, toggle, delete)
+- [x] tRPC API: auto-add challenge to calendar when joining
+- [x] Frontend: ChallengeDetail page with overview article, daily guides, practice steps, motivation
+- [x] Frontend: HabitCalendar page (monthly view, add habits, toggle completion, time slots)
+- [x] Update ChallengesHub to link to ChallengeDetail pages with image thumbnails
+- [x] Update Home page with Calendar quick access (5-column grid)
+- [x] Update BottomNav to include Calendar tab (replaced Trí with Lịch)
+- [x] Write vitest tests for challenge guides + habit calendar (11 tests, 69 total passing)

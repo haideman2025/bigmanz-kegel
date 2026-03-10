@@ -5,14 +5,14 @@
  * Mind = Meditation + Journal + Routines (via Mind hub)
  */
 import { useLocation, Link } from "wouter";
-import { Home, Dumbbell, Brain, Flame, BookOpen } from "lucide-react";
+import { Home, Dumbbell, Brain, Flame, CalendarDays } from "lucide-react";
 
 const navItems = [
   { path: "/", icon: Home, label: "Trang chủ" },
   { path: "/programs", icon: Dumbbell, label: "Thân" },
   { path: "/meditation", icon: Brain, label: "Tâm" },
   { path: "/challenges", icon: Flame, label: "Thử thách" },
-  { path: "/learn", icon: BookOpen, label: "Trí" },
+  { path: "/calendar", icon: CalendarDays, label: "Lịch" },
 ];
 
 export default function BottomNav() {

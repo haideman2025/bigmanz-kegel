@@ -22,6 +22,10 @@ import {
   checkInChallenge, getChallengeLogs,
   getAllSubscriptionTiers,
   updateManzScore, getManzScoreHistory,
+  // Challenge guides & habit calendar
+  getChallengeGuides, getChallengeGuideByDay,
+  getHabitCalendarEntries, getHabitCalendarByDate, addHabitToCalendar,
+  addRecurringHabits, toggleHabitCompletion, deleteHabitEntry, addChallengeToCalendar,
 } from "./db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -366,6 +370,35 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return getChallengeLogs(input.userChallengeId);
       }),
+
+    // Get all guides for a challenge (overview + daily)
+    guides: publicProcedure
+      .input(z.object({ challengeId: z.string() }))
+      .query(async ({ input }) => {
+        return getChallengeGuides(input.challengeId);
+      }),
+
+    // Get single guide for a specific day
+    guideByDay: publicProcedure
+      .input(z.object({ challengeId: z.string(), dayNumber: z.number() }))
+      .query(async ({ input }) => {
+        return getChallengeGuideByDay(input.challengeId, input.dayNumber);
+      }),
+
+    // Add challenge to calendar when joining
+    addToCalendar: protectedProcedure
+      .input(z.object({
+        challengeId: z.string(),
+        challengeName: z.string(),
+        durationDays: z.number(),
+        color: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return addChallengeToCalendar(
+          ctx.user.id, input.challengeId, input.challengeName,
+          input.durationDays, input.color ?? 'red'
+        );
+      }),
   }),
 
   // ========== SUBSCRIPTION ==========
@@ -415,6 +448,74 @@ export const appRouter = router({
       .input(z.object({ limit: z.number().optional() }).optional())
       .query(async ({ ctx, input }) => {
         return getManzScoreHistory(ctx.user.id, input?.limit ?? 30);
+      }),
+  }),
+
+  // ========== HABIT CALENDAR ==========
+  calendar: router({
+    // Get entries for a date range
+    entries: protectedProcedure
+      .input(z.object({ startDate: z.string(), endDate: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getHabitCalendarEntries(ctx.user.id, input.startDate, input.endDate);
+      }),
+
+    // Get entries for a specific date
+    byDate: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getHabitCalendarByDate(ctx.user.id, input.date);
+      }),
+
+    // Add a single habit entry
+    add: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        type: z.enum(['challenge', 'routine', 'meditation', 'journal', 'custom']),
+        date: z.string(),
+        timeSlot: z.enum(['morning', 'midday', 'evening', 'anytime']),
+        sourceId: z.string().optional(),
+        color: z.string().optional(),
+        recurrence: z.enum(['none', 'daily', 'weekdays', 'weekends', 'weekly']).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return addHabitToCalendar(
+          ctx.user.id, input.title, input.type, input.date, input.timeSlot,
+          input.sourceId, input.color, input.recurrence
+        );
+      }),
+
+    // Add recurring habits
+    addRecurring: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        type: z.enum(['challenge', 'routine', 'meditation', 'journal', 'custom']),
+        startDate: z.string(),
+        endDate: z.string(),
+        timeSlot: z.enum(['morning', 'midday', 'evening', 'anytime']),
+        recurrence: z.enum(['daily', 'weekdays', 'weekends', 'weekly']),
+        sourceId: z.string().optional(),
+        color: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return addRecurringHabits(
+          ctx.user.id, input.title, input.type, input.startDate, input.endDate,
+          input.timeSlot, input.recurrence, input.sourceId, input.color
+        );
+      }),
+
+    // Toggle completion status
+    toggle: protectedProcedure
+      .input(z.object({ habitId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        return toggleHabitCompletion(input.habitId, ctx.user.id);
+      }),
+
+    // Delete a habit entry
+    delete: protectedProcedure
+      .input(z.object({ habitId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        return deleteHabitEntry(input.habitId, ctx.user.id);
       }),
   }),
 

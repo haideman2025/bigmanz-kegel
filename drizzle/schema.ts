@@ -475,3 +475,49 @@ export const userManzScore = mysqlTable("user_manz_score", {
 });
 
 export type UserManzScore = typeof userManzScore.$inferSelect;
+
+// ========== CHALLENGE GUIDES ==========
+
+/**
+ * Challenge guides — detailed day-by-day practice guides for each challenge.
+ * Each challenge has an overview article + 21 daily guides with images.
+ */
+export const challengeGuides = mysqlTable("challenge_guides", {
+  id: int("id").autoincrement().primaryKey(),
+  challengeId: varchar("challengeId", { length: 64 }).notNull(),
+  dayNumber: int("dayNumber").notNull(), // 0 = overview, 1-21 = daily guides
+  titleVi: varchar("titleVi", { length: 200 }).notNull(),
+  contentVi: text("contentVi").notNull(), // markdown content
+  practiceSteps: json("practiceSteps"), // [{step, instruction, duration, tip}]
+  benefitsVi: text("benefitsVi"), // benefits explanation
+  warningsVi: text("warningsVi"), // safety warnings
+  motivationVi: text("motivationVi"), // motivational quote or message
+  imageUrl: text("imageUrl"), // illustration image
+  videoUrl: text("videoUrl"), // optional video guide
+  difficulty: int("difficulty").notNull().default(1), // 1-5 progressive difficulty
+});
+
+export type ChallengeGuide = typeof challengeGuides.$inferSelect;
+
+// ========== HABIT CALENDAR ==========
+
+/**
+ * Habit calendar entries — user's scheduled habits on specific dates.
+ * Supports recurring habits and one-time events.
+ */
+export const habitCalendar = mysqlTable("habit_calendar", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  type: mysqlEnum("type", ["challenge", "routine", "meditation", "journal", "custom"]).notNull(),
+  sourceId: varchar("sourceId", { length: 64 }), // challengeId, routineId, etc.
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  timeSlot: mysqlEnum("timeSlot", ["morning", "midday", "evening", "anytime"]).default("anytime").notNull(),
+  completed: int("completed").notNull().default(0), // 0 or 1
+  note: text("note"),
+  color: varchar("color", { length: 32 }).default("cyan"),
+  recurrence: mysqlEnum("recurrence", ["none", "daily", "weekdays", "weekends", "weekly"]).default("none").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type HabitCalendarEntry = typeof habitCalendar.$inferSelect;

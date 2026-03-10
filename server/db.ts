@@ -808,3 +808,170 @@ export async function getManzScoreHistory(userId: number, limit = 30) {
     .orderBy(desc(userManzScore.date))
     .limit(limit);
 }
+
+// ========== CHALLENGE GUIDES ==========
+
+import { challengeGuides, habitCalendar } from "../drizzle/schema";
+
+export async function getChallengeGuides(challengeId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(challengeGuides)
+    .where(eq(challengeGuides.challengeId, challengeId))
+    .orderBy(asc(challengeGuides.dayNumber));
+}
+
+export async function getChallengeGuideByDay(challengeId: string, dayNumber: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(challengeGuides)
+    .where(and(eq(challengeGuides.challengeId, challengeId), eq(challengeGuides.dayNumber, dayNumber)))
+    .limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+// ========== HABIT CALENDAR ==========
+
+export async function getHabitCalendarEntries(userId: number, startDate: string, endDate: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(habitCalendar)
+    .where(and(
+      eq(habitCalendar.userId, userId),
+      sql`${habitCalendar.date} >= ${startDate}`,
+      sql`${habitCalendar.date} <= ${endDate}`,
+    ))
+    .orderBy(asc(habitCalendar.date));
+}
+
+export async function getHabitCalendarByDate(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(habitCalendar)
+    .where(and(eq(habitCalendar.userId, userId), eq(habitCalendar.date, date)))
+    .orderBy(asc(habitCalendar.timeSlot));
+}
+
+export async function addHabitToCalendar(
+  userId: number, title: string, type: 'challenge' | 'routine' | 'meditation' | 'journal' | 'custom',
+  date: string, timeSlot: 'morning' | 'midday' | 'evening' | 'anytime',
+  sourceId?: string, color?: string, recurrence?: 'none' | 'daily' | 'weekdays' | 'weekends' | 'weekly'
+) {
+  const db = await getDb();
+  if (!db) return;
+  const result = await db.insert(habitCalendar).values({
+    userId, title, type, date, timeSlot,
+    sourceId: sourceId ?? null,
+    color: color ?? 'cyan',
+    recurrence: recurrence ?? 'none',
+  });
+  return { id: result[0].insertId };
+}
+
+export async function addRecurringHabits(
+  userId: number, title: string, type: 'challenge' | 'routine' | 'meditation' | 'journal' | 'custom',
+  startDate: string, endDate: string, timeSlot: 'morning' | 'midday' | 'evening' | 'anytime',
+  recurrence: 'daily' | 'weekdays' | 'weekends' | 'weekly',
+  sourceId?: string, color?: string
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const entries: Array<{
+    userId: number; title: string; type: typeof type; date: string;
+    timeSlot: typeof timeSlot; sourceId: string | null; color: string; recurrence: typeof recurrence;
+  }> = [];
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const dayOfWeek = d.getDay(); // 0=Sun, 6=Sat
+    let include = false;
+    if (recurrence === 'daily') include = true;
+    else if (recurrence === 'weekdays') include = dayOfWeek >= 1 && dayOfWeek <= 5;
+    else if (recurrence === 'weekends') include = dayOfWeek === 0 || dayOfWeek === 6;
+    else if (recurrence === 'weekly') include = true; // add once per week on same day
+
+    if (include) {
+      entries.push({
+        userId, title, type,
+        date: d.toISOString().slice(0, 10),
+        timeSlot,
+        sourceId: sourceId ?? null,
+        color: color ?? 'cyan',
+        recurrence,
+      });
+    }
+  }
+
+  if (entries.length > 0) {
+    // Insert in batches of 50
+    for (let i = 0; i < entries.length; i += 50) {
+      const batch = entries.slice(i, i + 50);
+      await db.insert(habitCalendar).values(batch);
+    }
+  }
+
+  return { count: entries.length };
+}
+
+export async function toggleHabitCompletion(habitId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  const existing = await db.select().from(habitCalendar)
+    .where(and(eq(habitCalendar.id, habitId), eq(habitCalendar.userId, userId)))
+    .limit(1);
+
+  if (existing.length === 0) return { error: 'not_found' };
+
+  const newCompleted = existing[0].completed === 1 ? 0 : 1;
+  await db.update(habitCalendar).set({ completed: newCompleted })
+    .where(eq(habitCalendar.id, habitId));
+
+  return { completed: newCompleted };
+}
+
+export async function deleteHabitEntry(habitId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(habitCalendar)
+    .where(and(eq(habitCalendar.id, habitId), eq(habitCalendar.userId, userId)));
+  return { success: true };
+}
+
+export async function addChallengeToCalendar(
+  userId: number, challengeId: string, challengeName: string, durationDays: number, color: string
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  const today = new Date();
+  const entries: Array<{
+    userId: number; title: string; type: 'challenge'; date: string;
+    timeSlot: 'morning'; sourceId: string; color: string; recurrence: 'none';
+  }> = [];
+
+  for (let i = 0; i < durationDays; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + i);
+    entries.push({
+      userId,
+      title: `${challengeName} — Ngày ${i + 1}`,
+      type: 'challenge',
+      date: d.toISOString().slice(0, 10),
+      timeSlot: 'morning',
+      sourceId: challengeId,
+      color,
+      recurrence: 'none',
+    });
+  }
+
+  // Insert in batches
+  for (let i = 0; i < entries.length; i += 50) {
+    const batch = entries.slice(i, i + 50);
+    await db.insert(habitCalendar).values(batch);
+  }
+
+  return { count: entries.length };
+}

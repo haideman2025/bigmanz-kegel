@@ -25,6 +25,7 @@ import {
   BookMarked,
   Target,
   Activity,
+  CalendarDays,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useExercise } from "@/contexts/ExerciseContext";
@@ -427,7 +428,7 @@ export default function Home() {
           <h2 className="text-[11px] font-medium text-muted-foreground mb-3 font-display tracking-[0.15em] uppercase">
             Hành trình phát triển
           </h2>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-2">
             <QuickAccessItem
               icon={<Wind className="w-5 h-5" />}
               label="Thiền"
@@ -451,6 +452,12 @@ export default function Home() {
               label="Routines"
               color="oklch(0.72 0.15 195)"
               onClick={() => navigate("/routines")}
+            />
+            <QuickAccessItem
+              icon={<CalendarDays className="w-5 h-5" />}
+              label="Lịch"
+              color="oklch(0.72 0.12 160)"
+              onClick={() => navigate("/calendar")}
             />
           </div>
         </motion.div>

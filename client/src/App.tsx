@@ -26,7 +26,9 @@ import MeditationProgram from "./pages/MeditationProgram";
 import MeditationSession from "./pages/MeditationSession";
 import Journal from "./pages/Journal";
 import ChallengesHub from "./pages/ChallengesHub";
+import ChallengeDetail from "./pages/ChallengeDetail";
 import RoutinesHub from "./pages/RoutinesHub";
+import HabitCalendar from "./pages/HabitCalendar";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./pages/Assessment";
 
@@ -96,11 +98,15 @@ function Router() {
       {/* JOURNAL route */}
       <Route path="/journal" component={withAuth(Journal)} />
       
-      {/* CHALLENGES route */}
+      {/* CHALLENGES routes */}
       <Route path="/challenges" component={withAuth(ChallengesHub)} />
+      <Route path="/challenges/:challengeId" component={withAuth(ChallengeDetail)} />
       
       {/* ROUTINES route */}
       <Route path="/routines" component={withAuth(RoutinesHub)} />
+      
+      {/* CALENDAR route */}
+      <Route path="/calendar" component={withAuth(HabitCalendar)} />
       
       <Route path="/settings" component={withAuth(Settings)} />
       <Route path="/admin" component={withAuth(AdminDashboard)} />

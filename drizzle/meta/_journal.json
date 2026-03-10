@@ -50,6 +50,13 @@
       "when": 1773106318140,
       "tag": "0006_thick_strong_guy",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1773110381870,
+      "tag": "0007_graceful_photon",
+      "breakpoints": true
     }
   ]
 }

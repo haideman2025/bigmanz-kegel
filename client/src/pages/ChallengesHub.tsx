@@ -223,12 +223,21 @@ export default function ChallengesHub() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
-                className="bg-card/60 backdrop-blur-sm rounded-2xl border border-border/40 p-4"
+                onClick={() => navigate(`/challenges/${challenge.id}`)}
+                className="bg-card/60 backdrop-blur-sm rounded-2xl border border-border/40 p-4 cursor-pointer active:scale-[0.98] transition-transform"
               >
                 <div className="flex items-start gap-3">
-                  <div className={`w-11 h-11 rounded-xl ${config.bg} flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${config.color}`} />
-                  </div>
+                  {challenge.imageUrl ? (
+                    <img
+                      src={challenge.imageUrl}
+                      alt={challenge.nameVi}
+                      className="w-14 h-14 rounded-xl object-cover flex-shrink-0"
+                    />
+                  ) : (
+                    <div className={`w-14 h-14 rounded-xl ${config.bg} flex items-center justify-center flex-shrink-0`}>
+                      <Icon className={`w-6 h-6 ${config.color}`} />
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-foreground text-sm truncate">
