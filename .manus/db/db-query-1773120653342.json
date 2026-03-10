@@ -1,0 +1,46 @@
+{
+  "query": "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'challenge_guides' ORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'challenge_guides' ORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id"
+    },
+    {
+      "COLUMN_NAME": "challengeId"
+    },
+    {
+      "COLUMN_NAME": "dayNumber"
+    },
+    {
+      "COLUMN_NAME": "titleVi"
+    },
+    {
+      "COLUMN_NAME": "contentVi"
+    },
+    {
+      "COLUMN_NAME": "practiceSteps"
+    },
+    {
+      "COLUMN_NAME": "benefitsVi"
+    },
+    {
+      "COLUMN_NAME": "warningsVi"
+    },
+    {
+      "COLUMN_NAME": "motivationVi"
+    },
+    {
+      "COLUMN_NAME": "imageUrl"
+    },
+    {
+      "COLUMN_NAME": "videoUrl"
+    },
+    {
+      "COLUMN_NAME": "difficulty"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nid\nchallengeId\ndayNumber\ntitleVi\ncontentVi\npracticeSteps\nbenefitsVi\nwarningsVi\nmotivationVi\nimageUrl\nvideoUrl\ndifficulty\n",
+  "stderr": "",
+  "execution_time_ms": 1597
+}

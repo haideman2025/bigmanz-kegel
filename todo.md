@@ -239,3 +239,14 @@
 - [x] Integrate XP awards into Academy lesson completion (+50 XP knowledge)
 - [ ] Integrate XP awards into Stretching completion (pending)
 - [x] Write vitest tests for gamification engine (16 tests, 101 total passing)
+
+## Challenge Practice Guides Enhancement
+- [x] Audit: 9/10 challenges had thin content (54-81 chars avg), only Tắm Lạnh had detail
+- [x] Seed: rich Vietnamese daily practice content for 9 challenges (189 days, 3 seed scripts)
+- [x] Generate: 12 step-by-step infographic illustrations (cold shower, meditation, exercise, breathing, morning routine, urge surfing, reading method, gratitude journal, social skills, digital detox, no-sugar alternatives, sleep hygiene)
+- [x] Upload: all 12 illustrations to CDN + linked to DB (overview + milestone days)
+- [x] Upgrade ChallengeDetail UI: overview image with zoom, daily guide thumbnails, enhanced practice steps with animated entry
+- [x] Added image zoom/lightbox modal for infographics
+- [x] Added week-based accordion navigation with themes (Xây Nền Tảng/Tăng Cường/Bứt Phá)
+- [x] Added progress bar for joined challenges
+- [x] 0 TypeScript errors

@@ -1,0 +1,8 @@
+{
+  "query": "SELECT cg.challenge_id, c.title_vi, cg.day_number, LEFT(cg.content_vi, 200) as content_preview, cg.practice_steps, cg.image_url FROM challenge_guides cg JOIN challenges c ON cg.challenge_id = c.id WHERE cg.day_number IN (0, 1, 7, 14, 21) ORDER BY cg.challenge_id, cg.day_number LIMIT 50;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 6auTbCix6ddKppn.129c8bd82443 --database 9q6sMPn4hVotLCbp8FdcTT --execute SELECT cg.challenge_id, c.title_vi, cg.day_number, LEFT(cg.content_vi, 200) as content_preview, cg.practice_steps, cg.image_url FROM challenge_guides cg JOIN challenges c ON cg.challenge_id = c.id WHERE cg.day_number IN (0, 1, 7, 14, 21) ORDER BY cg.challenge_id, cg.day_number LIMIT 50;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'cg.challenge_id' in 'on clause'"
+  ]
+}
