@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
+import { useAudioPlayer, SCENE_LABELS, type AmbientScene } from "@/hooks/useAudioPlayer";
+import { Volume2, VolumeX, Waves, CloudRain, TreePine, Music } from "lucide-react";
 
 const MOOD_EMOJIS = [
   { value: 1, emoji: "😫", label: "Rất tệ" },
@@ -39,6 +41,7 @@ export default function MeditationSession() {
   const [elapsedTime, setElapsedTime] = useState(0);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audio = useAudioPlayer();
 
   const { data: session, isLoading } = trpc.meditation.session.useQuery(
     { sessionId },
@@ -63,11 +66,15 @@ export default function MeditationSession() {
     if (phase !== "countdown") return;
     if (countdown <= 0) {
       setPhase("active");
+      audio.startAmbient();
+      audio.playBowl();
+      audio.speakText("Bắt đầu thiền định. Hãy thả lỏng và hít thở sâu");
       return;
     }
+    audio.playCountdown(countdown === 1);
     const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
     return () => clearTimeout(timer);
-  }, [phase, countdown]);
+  }, [phase, countdown, audio]);
 
   // Active timer
   useEffect(() => {
@@ -80,8 +87,17 @@ export default function MeditationSession() {
       setTimeLeft(prev => {
         if (prev <= 1) {
           clearInterval(timerRef.current!);
+          audio.stopAmbient();
+          audio.playBowl();
+          audio.speakText("Phiên thiền kết thúc. Bạn làm rất tốt");
           setPhase("mood-after");
           return 0;
+        }
+        // Breathing cues every 30 seconds
+        if (prev % 30 === 0 && prev > 10) {
+          audio.playInhale();
+        } else if (prev % 30 === 15 && prev > 10) {
+          audio.playExhale();
         }
         return prev - 1;
       });
@@ -118,6 +134,8 @@ export default function MeditationSession() {
 
   const handleFinishEarly = () => {
     if (timerRef.current) clearInterval(timerRef.current);
+    audio.stopAmbient();
+    audio.playBowl();
     setPhase("mood-after");
   };
 

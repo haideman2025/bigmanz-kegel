@@ -29,6 +29,7 @@ import {
 } from "./db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { invokeLLM } from "./_core/llm";
 
 // Admin-only procedure: requires user.role === 'admin'
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -516,6 +517,118 @@ export const appRouter = router({
       .input(z.object({ habitId: z.number() }))
       .mutation(async ({ ctx, input }) => {
         return deleteHabitEntry(input.habitId, ctx.user.id);
+      }),
+  }),
+
+  // ========== AI COACH "ANH MANZ" ==========
+  coach: router({
+    chat: protectedProcedure
+      .input(z.object({
+        message: z.string().min(1).max(2000),
+        context: z.object({
+          currentPage: z.string().optional(),
+          recentActivity: z.string().optional(),
+          assessmentData: z.string().optional(),
+          progressSummary: z.string().optional(),
+        }).optional(),
+        history: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string(),
+        })).max(20).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const userName = ctx.user.name || "bạn";
+        
+        const systemPrompt = `Bạn là "Anh MANZ" — huấn luyện viên phát triển bản thân dành cho nam giới hiện đại. Bạn là một người anh lớn đáng tin cậy, am hiểu sâu về sức khỏe nam giới, thiền định, thể dục, và phát triển bản thân.
+
+Phải tuân thủ:
+- Xưng "anh" và gọi người dùng là "em" hoặc tên của họ
+- Giọng điệu: ấm áp, động viên, thực tế, không giáo điều
+- Trả lời ngắn gọn (tối đa 150 từ), dùng emoji phù hợp
+- Luôn kết thúc bằng 1 lời khuyên hành động cụ thể hoặc câu hỏi mở
+- Nếu hỏi về sức khỏe nghiêm trọng, khuyên gặp bác sĩ
+- Không bao giờ đưa ra lời khuyên y tế thay thế bác sĩ
+
+Chuyên môn của bạn:
+1. THÂN: Bài tập Kegel, giãn cơ, thể lực, sức khỏe sinh lý nam
+2. TÂM: Thiền định, hơi thở, quản lý stress, nhật ký
+3. TRÍ: Kiến thức sức khỏe, thói quen tốt, phát triển bản thân
+4. KỶ LUẬT: Thử thách 21 ngày, routine hàng ngày, lịch thói quen
+
+Tên người dùng: ${userName}
+${input.context?.assessmentData ? `Dữ liệu đánh giá: ${input.context.assessmentData}` : ""}
+${input.context?.progressSummary ? `Tiến trình: ${input.context.progressSummary}` : ""}
+${input.context?.currentPage ? `Trang hiện tại: ${input.context.currentPage}` : ""}
+${input.context?.recentActivity ? `Hoạt động gần đây: ${input.context.recentActivity}` : ""}`;
+
+        const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+          { role: "system", content: systemPrompt },
+        ];
+
+        // Add conversation history
+        if (input.history) {
+          for (const msg of input.history) {
+            messages.push({ role: msg.role, content: msg.content });
+          }
+        }
+
+        messages.push({ role: "user", content: input.message });
+
+        try {
+          const result = await invokeLLM({ messages });
+          const reply = typeof result.choices[0]?.message?.content === "string"
+            ? result.choices[0].message.content
+            : "Anh chưa hiểu ý em lắm, em nói rõ hơn được không? 😊";
+          return { reply };
+        } catch (error) {
+          console.error("Coach LLM error:", error);
+          return {
+            reply: "Anh đang bận chút, em thử hỏi lại sau nhé! 🙏"
+          };
+        }
+      }),
+
+    // Quick contextual tips based on page
+    tip: protectedProcedure
+      .input(z.object({
+        page: z.string(),
+        context: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        const tips: Record<string, string[]> = {
+          home: [
+            "💪 Hôm nay em đã tập chưa? 5 phút Kegel mỗi ngày thay đổi cuộc sống!",
+            "🧘 Thử 3 phút thiền thở trước khi ngủ để ngủ ngon hơn",
+            "📖 Kiến thức là sức mạnh — đọc 1 bài học mới hôm nay?",
+            "🔥 Bắt đầu thử thách 21 ngày để xây dựng thói quen mới!",
+          ],
+          training: [
+            "🎯 Tập trung vào cơ sàn chậu, hít thở đều trong lúc tập",
+            "⏰ Tập đều đặn quan trọng hơn tập nhiều. 2 lần/ngày là lý tưởng!",
+            "💧 Uống nước trước và sau khi tập để cơ thể phục hồi tốt hơn",
+          ],
+          meditation: [
+            "🌊 Chọn âm thanh nền phù hợp giúp thiền sâu hơn",
+            "🧘 Không cần cố gắng 'không nghĩ gì' — chỉ cần quan sát suy nghĩ",
+            "✨ 3 phút thiền mỗi ngày tốt hơn 30 phút 1 lần/tuần",
+          ],
+          journal: [
+            "✍️ Viết 3 điều biết ơn mỗi sáng giúp tăng hạnh phúc 25%",
+            "🌙 Nhật ký buổi tối giúp não xử lý cảm xúc và ngủ ngon hơn",
+          ],
+          challenges: [
+            "🔥 21 ngày đủ để hình thành 1 thói quen mới",
+            "🏆 Streak là chìa khóa — đừng bỏ lỡ ngày nào!",
+          ],
+          stretch: [
+            "🤸 Giãn cơ sau tập Kegel giúp phục hồi nhanh hơn",
+            "💡 Giữ mỗi tư thế 15-30 giây, không nảy người",
+          ],
+        };
+
+        const pageTips = tips[input.page] || tips.home || [];
+        const randomTip = pageTips[Math.floor(Math.random() * pageTips.length)];
+        return { tip: randomTip };
       }),
   }),
 

@@ -235,7 +235,7 @@ export default function Home() {
                   ? `Streak ${progress.currentStreak} ngày! Tiếp tục duy trì.`
                   : "Tập đều đặn mỗi ngày để xây dựng streak!"}
               </p>
-              <p className="text-muted-foreground text-[10px] mt-0.5">DEPTH COACH™</p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">ANH MANZ • Coach của bạn</p>
             </div>
             <button
               onClick={() => navigate("/assessment/result")}

@@ -191,3 +191,29 @@
 
 ## Stretching Integration into Programs
 - [x] Add "Giãn cơ" tab to Programs page (tab Thân) with stretch programs listing
+
+## P0 Critical UX Improvements
+
+### Audio System
+- [x] Create enhanced useAudioPlayer hook (Web Audio API: ambient scenes, training cues, voice guidance)
+- [x] 5 ambient scenes: ocean, rain, forest, night, whitenoise (procedural audio)
+- [x] Integrate audio cues into Kegel Training (squeeze/release beeps, countdown, completion)
+- [x] Integrate ambient sounds + singing bowl into Meditation sessions
+- [x] Add Vietnamese voice guidance via Web Speech API TTS (Kegel + Meditation)
+- [x] Add floating AudioControls component (scene selector, volume, voice toggle)
+
+### Post-Assessment Guided Flow
+- [x] Create PersonalizedRoute page with 3-step guided path (THÂN → TÂM → TRÍ)
+- [x] Update AssessmentResult CTA to redirect to /my-journey
+- [x] Route cards personalized by assessment results (experience level → program)
+- [x] localStorage progress tracking + isGuidedFlowComplete() check
+- [x] LandingRoute redirects to /my-journey if guided flow not complete
+
+### AI Coach "Anh MANZ"
+- [x] tRPC coach.chat mutation with LLM integration (invokeLLM + persona prompt)
+- [x] Vietnamese persona: "Anh MANZ" — xưng anh/em, ấm áp, động viên, thực tế
+- [x] Floating CoachChat component (bubble + chat drawer + quick prompts)
+- [x] Contextual tips via coach.tip query (page-aware, 6 page categories)
+- [x] Tip bubble auto-shows after 5s, conversation history (20 msg max)
+- [x] Update Home page coach branding: DEPTH COACH™ → ANH MANZ
+- [x] Write vitest tests for all 3 improvements (16 tests, 85 total passing)

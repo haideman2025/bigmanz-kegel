@@ -683,7 +683,7 @@ export default function AssessmentResult() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.6 }}
-              onClick={() => navigate(`/training/${recommendation.programId}`)}
+              onClick={() => navigate("/my-journey")}
               className="w-full py-4 rounded-xl font-semibold font-display text-sm flex items-center justify-center gap-2 active:scale-[0.97] transition-all"
               style={{
                 background: "linear-gradient(135deg, oklch(0.72 0.15 195 / 0.2), oklch(0.60 0.15 195 / 0.15))",
@@ -692,7 +692,7 @@ export default function AssessmentResult() {
                 boxShadow: "0 0 30px oklch(0.72 0.15 195 / 0.15), 0 0 60px oklch(0.72 0.15 195 / 0.05)",
               }}
             >
-              Bắt đầu tập — Level {recommendation.startLevel} ({recommendation.startLevelName})
+              Bắt đầu hành trình — 3 bước đầu tiên
               <ChevronRight className="w-4 h-4" />
             </motion.button>
             <button

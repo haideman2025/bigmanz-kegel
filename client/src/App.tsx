@@ -29,6 +29,10 @@ import ChallengesHub from "./pages/ChallengesHub";
 import ChallengeDetail from "./pages/ChallengeDetail";
 import RoutinesHub from "./pages/RoutinesHub";
 import HabitCalendar from "./pages/HabitCalendar";
+import PersonalizedRoute from "./pages/PersonalizedRoute";
+import { isGuidedFlowComplete } from "./pages/PersonalizedRoute";
+import AudioControls from "./components/AudioControls";
+import CoachChat from "./components/CoachChat";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./pages/Assessment";
 
@@ -56,7 +60,12 @@ function LandingRoute() {
     return <Redirect to="/assessment" />;
   }
 
-  // Quiz done → show Home (wrapped with AuthGate)
+  // Quiz done but guided flow not complete → show personalized route
+  if (!isGuidedFlowComplete()) {
+    return <Redirect to="/my-journey" />;
+  }
+
+  // Quiz done & guided flow done → show Home (wrapped with AuthGate)
   const AuthHome = withAuth(Home);
   return <AuthHome />;
 }
@@ -70,6 +79,7 @@ function Router() {
       {/* PUBLIC routes - no auth needed */}
       <Route path="/assessment" component={Assessment} />
       <Route path="/assessment/result" component={AssessmentResult} />
+      <Route path="/my-journey" component={PersonalizedRoute} />
 
       {/* PROTECTED routes - require login */}
       <Route path="/training" component={withAuth(Training)} />
@@ -127,6 +137,8 @@ function App() {
             {/* Mobile-first wrapper: max 480px centered on desktop */}
             <div className="mx-auto max-w-[480px] min-h-screen relative bg-background shadow-[0_0_80px_oklch(0.72_0.15_195/0.05)]">
               <Router />
+              <AudioControls />
+              <CoachChat />
             </div>
           </ExerciseProvider>
         </TooltipProvider>

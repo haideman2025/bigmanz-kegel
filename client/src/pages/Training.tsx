@@ -135,6 +135,7 @@ function TrainingSession({
       startTimeRef.current = Date.now();
       vibrate(200);
       audio.startAmbient();
+      audio.speakText("Bắt đầu tập luyện");
       return;
     }
     const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
@@ -164,6 +165,7 @@ function TrainingSession({
               vibrate([200, 100, 200, 100, 400]);
               audio.stopAmbient();
               audio.playCompletion();
+              audio.speakText("Tuyệt vời! Bạn đã hoàn thành bài tập");
               if (intervalRef.current) clearInterval(intervalRef.current);
               return 0;
             }
@@ -179,7 +181,16 @@ function TrainingSession({
           vibrate(
             nextStepType === "squeeze" || nextStepType === "hold" ? 200 : 100
           );
-          audio.playTick();
+          // Enhanced audio cues based on step type
+          if (nextStepType === "squeeze" || nextStepType === "hold") {
+            audio.playSqueeze();
+            audio.speakText("Siết", 1.1);
+          } else if (nextStepType === "relax" || nextStepType === "rest") {
+            audio.playRelease();
+            audio.speakText("Thả", 1.1);
+          } else {
+            audio.playTick();
+          }
           return program.steps[nextStep].duration;
         }
         return prev - 1;
