@@ -1,6 +1,6 @@
 import { eq, asc, and, sql, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats, stretchPrograms, stretchExercises, stretchProgramDays, stretchDayExercises, userStretchAssessments, userStretchProgress, userSubscriptions, growthActivities, userXpLevels, badges, userBadges, growthLoops } from "../drizzle/schema";
+import { InsertUser, users, assessmentResults, userProgress, academyPillars, academyCourses, academyLessons, userLessonProgress, userAcademyStats, stretchPrograms, stretchExercises, stretchProgramDays, stretchDayExercises, userStretchAssessments, userStretchProgress, userSubscriptions, growthActivities, userXpLevels, badges, userBadges, growthLoops, dailyGoals, dailyGoalProgress, userStreaks, streakHistory, dailyPathNodes, weeklyLeagues, leagueMembers, celebrationEvents } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1348,4 +1348,428 @@ export async function getUnifiedDailySummary(userId: number, date: string) {
   const pillarsActive = Array.from(new Set(activities.map(a => a.pillar)));
 
   return { activities, habits, xpTotal, pillarsActive };
+}
+
+
+// ============================================================
+// DUOLINGO-STYLE ENGAGEMENT ENGINE
+// ============================================================
+
+// --- DAILY GOALS ---
+
+export async function getDailyGoal(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(dailyGoals).where(eq(dailyGoals.userId, userId)).limit(1);
+  return rows[0] || null;
+}
+
+export async function setDailyGoal(userId: number, goalMinutes: number, goalLabel: "casual" | "regular" | "serious" | "intense") {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await getDailyGoal(userId);
+  if (existing) {
+    await db.update(dailyGoals).set({ goalMinutes, goalLabel }).where(eq(dailyGoals.userId, userId));
+  } else {
+    await db.insert(dailyGoals).values({ userId, goalMinutes, goalLabel });
+  }
+}
+
+export async function getDailyProgress(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(dailyGoalProgress)
+    .where(and(eq(dailyGoalProgress.userId, userId), eq(dailyGoalProgress.date, date)))
+    .limit(1);
+  return rows[0] || null;
+}
+
+export async function addDailyMinutes(userId: number, date: string, minutes: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const goal = await getDailyGoal(userId);
+  const goalMins = goal?.goalMinutes || 10;
+  
+  const existing = await getDailyProgress(userId, date);
+  if (existing) {
+    const newMinutes = existing.minutesCompleted + minutes;
+    const newCount = existing.activitiesCount + 1;
+    const goalMet = newMinutes >= goalMins;
+    await db.update(dailyGoalProgress).set({
+      minutesCompleted: newMinutes,
+      activitiesCount: newCount,
+      goalMet,
+    }).where(eq(dailyGoalProgress.id, existing.id));
+    
+    // If goal just met, update streak
+    if (goalMet && !existing.goalMet) {
+      await updateStreak(userId, date);
+      await createCelebration(userId, "daily_goal_met", { date, minutes: newMinutes });
+    }
+    return { minutesCompleted: newMinutes, goalMinutes: goalMins, goalMet, activitiesCount: newCount };
+  } else {
+    const goalMet = minutes >= goalMins;
+    await db.insert(dailyGoalProgress).values({
+      userId, date, minutesCompleted: minutes, goalMinutes: goalMins, goalMet, activitiesCount: 1,
+    });
+    if (goalMet) {
+      await updateStreak(userId, date);
+      await createCelebration(userId, "daily_goal_met", { date, minutes });
+    }
+    return { minutesCompleted: minutes, goalMinutes: goalMins, goalMet, activitiesCount: 1 };
+  }
+}
+
+// --- ENHANCED STREAKS ---
+
+export async function getUserStreak(userId: number) {
+  const db = await getDb();
+  if (!db) return { currentStreak: 0, bestStreak: 0, freezesAvailable: 1, totalActiveDays: 0, lastActiveDate: null };
+  const rows = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
+  return rows[0] || { currentStreak: 0, bestStreak: 0, freezesAvailable: 1, totalActiveDays: 0, lastActiveDate: null };
+}
+
+export async function updateStreak(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const streak = await getUserStreak(userId);
+  const lastDate = streak.lastActiveDate;
+  
+  // Calculate if this is consecutive
+  let newStreak = 1;
+  if (lastDate) {
+    const last = new Date(lastDate);
+    const current = new Date(date);
+    const diffDays = Math.floor((current.getTime() - last.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return; // Already counted today
+    if (diffDays === 1) {
+      newStreak = streak.currentStreak + 1;
+    } else if (diffDays === 2 && streak.freezesAvailable > 0) {
+      // Use a freeze for the missed day
+      newStreak = streak.currentStreak + 1;
+      await db.insert(streakHistory).values({ userId, date: getYesterday(date), status: "frozen", streakCount: streak.currentStreak });
+      // Reduce freezes
+      if ('id' in streak && streak.id) {
+        await db.update(userStreaks).set({ freezesAvailable: streak.freezesAvailable - 1, freezesUsed: streak.freezesUsed + 1 }).where(eq(userStreaks.userId, userId));
+      }
+    }
+    // else: streak broken, starts at 1
+  }
+  
+  const newBest = Math.max(streak.bestStreak, newStreak);
+  const newTotal = streak.totalActiveDays + 1;
+  
+  // Upsert streak
+  if ('id' in streak && streak.id) {
+    await db.update(userStreaks).set({
+      currentStreak: newStreak,
+      bestStreak: newBest,
+      lastActiveDate: date,
+      totalActiveDays: newTotal,
+    }).where(eq(userStreaks.userId, userId));
+  } else {
+    await db.insert(userStreaks).values({
+      userId, currentStreak: newStreak, bestStreak: newBest, lastActiveDate: date, totalActiveDays: 1,
+    });
+  }
+  
+  // Log streak history
+  await db.insert(streakHistory).values({ userId, date, status: "completed", streakCount: newStreak });
+  
+  // Check streak milestones
+  const milestones = [7, 30, 100, 365];
+  for (const m of milestones) {
+    if (newStreak === m) {
+      await createCelebration(userId, `streak_${m}` as any, { streak: newStreak });
+    }
+  }
+}
+
+function getYesterday(dateStr: string): string {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().split("T")[0];
+}
+
+export async function useStreakFreeze(userId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const streak = await getUserStreak(userId);
+  if (streak.freezesAvailable <= 0) return false;
+  if ('id' in streak && streak.id) {
+    await db.update(userStreaks).set({ freezesAvailable: streak.freezesAvailable - 1 }).where(eq(userStreaks.userId, userId));
+  }
+  return true;
+}
+
+export async function getStreakCalendar(userId: number, month: string) {
+  const db = await getDb();
+  if (!db) return [];
+  // month format: YYYY-MM
+  const rows = await db.select().from(streakHistory)
+    .where(and(eq(streakHistory.userId, userId), sql`${streakHistory.date} LIKE ${month + '%'}`))
+    .orderBy(asc(streakHistory.date));
+  return rows;
+}
+
+// --- DAILY PATH ---
+
+export async function getDailyPath(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(dailyPathNodes)
+    .where(and(eq(dailyPathNodes.userId, userId), eq(dailyPathNodes.date, date)))
+    .orderBy(asc(dailyPathNodes.nodeOrder));
+}
+
+export async function generateDailyPath(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Check if already generated
+  const existing = await getDailyPath(userId, date);
+  if (existing.length > 0) return existing;
+  
+  // Generate personalized path based on user's active programs
+  const nodes: Array<{
+    userId: number; date: string; nodeOrder: number;
+    activityType: "kegel" | "meditation" | "journal" | "challenge" | "academy" | "stretch" | "routine" | "bonus";
+    activityTitle: string; activityDescription: string; activityRoute: string;
+    estimatedMinutes: number; xpReward: number;
+    pillar: "body" | "mind" | "knowledge" | "discipline" | null;
+    status: "locked" | "available" | "completed" | "skipped";
+    isRequired: boolean;
+  }> = [];
+  
+  let order = 1;
+  
+  // 1. Morning Journal (always)
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "journal",
+    activityTitle: "Nhật ký buổi sáng",
+    activityDescription: "Ghi lại lòng biết ơn và mục tiêu hôm nay",
+    activityRoute: "/journal",
+    estimatedMinutes: 5, xpReward: 20,
+    pillar: "mind", status: "available", isRequired: true,
+  });
+  
+  // 2. Kegel Training
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "kegel",
+    activityTitle: "Kegel Training",
+    activityDescription: "Phiên tập Kegel hôm nay",
+    activityRoute: "/training",
+    estimatedMinutes: 8, xpReward: 30,
+    pillar: "body", status: "available", isRequired: true,
+  });
+  
+  // 3. Meditation
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "meditation",
+    activityTitle: "Thiền & Thở",
+    activityDescription: "5 phút thiền tĩnh tâm",
+    activityRoute: "/meditation",
+    estimatedMinutes: 5, xpReward: 20,
+    pillar: "mind", status: "available", isRequired: true,
+  });
+  
+  // 4. Check active challenges
+  const userChallengesRows = await db.select().from(
+    (await import("../drizzle/schema")).userChallenges
+  ).where(and(
+    eq((await import("../drizzle/schema")).userChallenges.userId, userId),
+    eq((await import("../drizzle/schema")).userChallenges.status, "active")
+  ));
+  
+  if (userChallengesRows.length > 0) {
+    nodes.push({
+      userId, date, nodeOrder: order++,
+      activityType: "challenge",
+      activityTitle: "Thử thách hôm nay",
+      activityDescription: `Check-in ${userChallengesRows.length} thử thách đang tham gia`,
+      activityRoute: "/challenges",
+      estimatedMinutes: 3, xpReward: 25,
+      pillar: "discipline", status: "available", isRequired: true,
+    });
+  }
+  
+  // 5. Academy lesson (bonus)
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "academy",
+    activityTitle: "Bài học hôm nay",
+    activityDescription: "Học 1 bài trong DEPTH Academy",
+    activityRoute: "/learn",
+    estimatedMinutes: 10, xpReward: 50,
+    pillar: "knowledge", status: "available", isRequired: false,
+  });
+  
+  // 6. Stretching (bonus)
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "stretch",
+    activityTitle: "Giãn cơ",
+    activityDescription: "Phiên giãn cơ phục hồi",
+    activityRoute: "/stretch",
+    estimatedMinutes: 10, xpReward: 20,
+    pillar: "body", status: "available", isRequired: false,
+  });
+  
+  // 7. Evening Journal (bonus)
+  nodes.push({
+    userId, date, nodeOrder: order++,
+    activityType: "journal",
+    activityTitle: "Nhật ký buổi tối",
+    activityDescription: "Nhìn lại ngày hôm nay và bài học rút ra",
+    activityRoute: "/journal",
+    estimatedMinutes: 5, xpReward: 20,
+    pillar: "mind", status: "available", isRequired: false,
+  });
+  
+  // Insert all nodes
+  if (nodes.length > 0) {
+    await db.insert(dailyPathNodes).values(nodes);
+  }
+  
+  return getDailyPath(userId, date);
+}
+
+export async function completePathNode(userId: number, nodeId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(dailyPathNodes).set({
+    status: "completed",
+    completedAt: new Date(),
+  }).where(and(eq(dailyPathNodes.id, nodeId), eq(dailyPathNodes.userId, userId)));
+  
+  // Get the node to return XP info
+  const rows = await db.select().from(dailyPathNodes).where(eq(dailyPathNodes.id, nodeId)).limit(1);
+  return rows[0] || null;
+}
+
+// --- WEEKLY LEAGUES ---
+
+export async function getOrCreateLeague(userId: number, weekStart: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  // Check if user already in a league this week
+  const existingMember = await db.select({
+    leagueId: leagueMembers.leagueId,
+    weeklyXp: leagueMembers.weeklyXp,
+    rank: leagueMembers.rank,
+    tier: weeklyLeagues.tier,
+  }).from(leagueMembers)
+    .innerJoin(weeklyLeagues, eq(leagueMembers.leagueId, weeklyLeagues.id))
+    .where(and(eq(leagueMembers.userId, userId), eq(weeklyLeagues.weekStart, weekStart)))
+    .limit(1);
+  
+  if (existingMember.length > 0) return existingMember[0];
+  
+  // Find a league with space
+  const availableLeague = await db.select().from(weeklyLeagues)
+    .where(eq(weeklyLeagues.weekStart, weekStart))
+    .limit(1);
+  
+  let leagueId: number;
+  if (availableLeague.length > 0) {
+    // Check member count
+    const memberCount = await db.select({ count: sql<number>`count(*)` }).from(leagueMembers)
+      .where(eq(leagueMembers.leagueId, availableLeague[0].id));
+    
+    if (Number(memberCount[0]?.count || 0) < 30) {
+      leagueId = availableLeague[0].id;
+    } else {
+      // Create new league group
+      const result = await db.insert(weeklyLeagues).values({
+        weekStart, leagueGroup: availableLeague[0].leagueGroup + 1, tier: "bronze",
+      });
+      leagueId = Number(result[0].insertId);
+    }
+  } else {
+    // Create first league for this week
+    const result = await db.insert(weeklyLeagues).values({
+      weekStart, leagueGroup: 1, tier: "bronze",
+    });
+    leagueId = Number(result[0].insertId);
+  }
+  
+  // Add user to league
+  await db.insert(leagueMembers).values({ leagueId, userId, weeklyXp: 0 });
+  
+  return { leagueId, weeklyXp: 0, rank: null, tier: "bronze" as const };
+}
+
+export async function addLeagueXp(userId: number, weekStart: string, xp: number) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const league = await getOrCreateLeague(userId, weekStart);
+  if (!league) return;
+  
+  await db.update(leagueMembers).set({
+    weeklyXp: sql`${leagueMembers.weeklyXp} + ${xp}`,
+  }).where(and(eq(leagueMembers.userId, userId), eq(leagueMembers.leagueId, league.leagueId)));
+}
+
+export async function getLeagueLeaderboard(leagueId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select({
+    userId: leagueMembers.userId,
+    weeklyXp: leagueMembers.weeklyXp,
+    rank: leagueMembers.rank,
+    userName: users.name,
+  }).from(leagueMembers)
+    .leftJoin(users, eq(leagueMembers.userId, users.id))
+    .where(eq(leagueMembers.leagueId, leagueId))
+    .orderBy(desc(leagueMembers.weeklyXp))
+    .limit(30);
+}
+
+// --- CELEBRATIONS ---
+
+export async function createCelebration(userId: number, eventType: string, eventData: any) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(celebrationEvents).values({
+    userId,
+    eventType: eventType as any,
+    eventData,
+    shown: false,
+  });
+}
+
+export async function getPendingCelebrations(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(celebrationEvents)
+    .where(and(eq(celebrationEvents.userId, userId), eq(celebrationEvents.shown, false)))
+    .orderBy(desc(celebrationEvents.createdAt))
+    .limit(5);
+}
+
+export async function markCelebrationShown(celebrationId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(celebrationEvents).set({ shown: true }).where(eq(celebrationEvents.id, celebrationId));
+}
+
+// --- REACTIVATION ---
+
+export async function checkReactivation(userId: number): Promise<{ needsReactivation: boolean; daysAway: number }> {
+  const streak = await getUserStreak(userId);
+  if (!streak.lastActiveDate) return { needsReactivation: false, daysAway: 0 };
+  
+  const last = new Date(streak.lastActiveDate);
+  const now = new Date();
+  const diffDays = Math.floor((now.getTime() - last.getTime()) / (1000 * 60 * 60 * 24));
+  
+  return { needsReactivation: diffDays >= 3, daysAway: diffDays };
 }

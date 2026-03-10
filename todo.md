@@ -250,3 +250,27 @@
 - [x] Added week-based accordion navigation with themes (Xây Nền Tảng/Tăng Cường/Bứt Phá)
 - [x] Added progress bar for joined challenges
 - [x] 0 TypeScript errors
+
+## Duolingo-Style UX Restructuring
+### Phase A: Core Systems
+- [x] DB: daily_goals, daily_goal_progress tables
+- [x] DB: user_streaks, streak_history tables (freeze, best streak, calendar)
+- [x] DB: daily_path_nodes table (personalized daily activities)
+- [x] DB: weekly_leagues, league_members tables (ranking, promotion/demotion)
+- [x] DB: celebration_events table
+- [x] Backend: Daily Path generator (7 node types: journal, kegel, meditation, challenge, academy, stretch, evening journal)
+- [x] Backend: Daily Goal system (4 levels: casual 5m, regular 10m, serious 15m, intense 20m)
+- [x] Backend: Enhanced Streak engine (freeze, calendar heatmap, milestones 7/30/100/365)
+- [x] Backend: Weekly League system (bronze/silver/gold/diamond, top 3 promote, bottom 3 demote)
+### Phase B: Frontend Restructuring
+- [x] DailyPath page (replaces Home as main landing screen)
+- [x] Daily Goal progress ring + goal selector
+- [x] Streak display with fire icon + freeze counter
+- [x] StreakPage with calendar heatmap + milestones + freeze management
+- [x] League page with tier banner + leaderboard + promotion/demotion zones
+- [ ] Celebration animations (confetti, level-up) - pending
+- [ ] Reactivation flow (welcome back after absence) - pending
+### Phase C: Navigation
+- [x] Restructure BottomNav: Hành trình, Thân, Tâm, Xếp hạng, Hồ sơ
+- [x] Update App.tsx routing (DailyPath as /, old Home at /home)
+- [x] Write vitest tests (20 tests, 121 total passing)

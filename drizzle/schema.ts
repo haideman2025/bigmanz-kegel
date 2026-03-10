@@ -1,4 +1,4 @@
-import { int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -612,3 +612,138 @@ export const growthLoops = mysqlTable("growth_loops", {
   xpEarned: int("xpEarned").notNull().default(0),
 });
 export type GrowthLoop = typeof growthLoops.$inferSelect;
+
+
+// ============================================================
+// DUOLINGO-STYLE ENGAGEMENT SYSTEM
+// ============================================================
+
+/**
+ * Daily goals — user picks a daily commitment level.
+ * Completing the goal maintains the streak.
+ */
+export const dailyGoals = mysqlTable("daily_goals", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  goalMinutes: int("goalMinutes").notNull().default(10), // 5, 10, 15, 20
+  goalLabel: mysqlEnum("goalLabel", ["casual", "regular", "serious", "intense"]).notNull().default("regular"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type DailyGoal = typeof dailyGoals.$inferSelect;
+
+/**
+ * Daily goal progress — tracks minutes spent each day.
+ */
+export const dailyGoalProgress = mysqlTable("daily_goal_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  minutesCompleted: int("minutesCompleted").notNull().default(0),
+  goalMinutes: int("goalMinutes").notNull().default(10),
+  goalMet: boolean("goalMet").notNull().default(false),
+  activitiesCount: int("activitiesCount").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type DailyGoalProgress = typeof dailyGoalProgress.$inferSelect;
+
+/**
+ * Enhanced user streaks — Duolingo-style with freeze, best streak, etc.
+ */
+export const userStreaks = mysqlTable("user_streaks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  currentStreak: int("currentStreak").notNull().default(0),
+  bestStreak: int("bestStreak").notNull().default(0),
+  lastActiveDate: varchar("lastActiveDate", { length: 10 }), // YYYY-MM-DD
+  freezesAvailable: int("freezesAvailable").notNull().default(1), // free freezes
+  freezesUsed: int("freezesUsed").notNull().default(0),
+  totalActiveDays: int("totalActiveDays").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type UserStreak = typeof userStreaks.$inferSelect;
+
+/**
+ * Streak history — tracks each day's streak status for calendar view.
+ */
+export const streakHistory = mysqlTable("streak_history", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  status: mysqlEnum("status", ["completed", "frozen", "missed"]).notNull(),
+  streakCount: int("streakCount").notNull().default(0), // streak on that day
+});
+export type StreakHistory = typeof streakHistory.$inferSelect;
+
+/**
+ * Daily path nodes — personalized daily activity list for each user.
+ * Generated each day based on user's active programs and goals.
+ */
+export const dailyPathNodes = mysqlTable("daily_path_nodes", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  nodeOrder: int("nodeOrder").notNull(), // position in the path
+  activityType: mysqlEnum("activityType", [
+    "kegel", "meditation", "journal", "challenge", "academy", "stretch", "routine", "bonus"
+  ]).notNull(),
+  activityTitle: varchar("activityTitle", { length: 200 }).notNull(),
+  activityDescription: varchar("activityDescription", { length: 500 }),
+  activityRoute: varchar("activityRoute", { length: 200 }).notNull(), // where to navigate
+  estimatedMinutes: int("estimatedMinutes").notNull().default(5),
+  xpReward: int("xpReward").notNull().default(10),
+  pillar: mysqlEnum("pillar", ["body", "mind", "knowledge", "discipline"]),
+  status: mysqlEnum("status", ["locked", "available", "completed", "skipped"]).notNull().default("available"),
+  completedAt: timestamp("completedAt"),
+  isRequired: boolean("isRequired").notNull().default(true), // required for daily goal
+});
+export type DailyPathNode = typeof dailyPathNodes.$inferSelect;
+
+/**
+ * Weekly leagues — Duolingo-style competitive leaderboard.
+ * Users are auto-assigned to a league of ~30 people.
+ */
+export const weeklyLeagues = mysqlTable("weekly_leagues", {
+  id: int("id").autoincrement().primaryKey(),
+  weekStart: varchar("weekStart", { length: 10 }).notNull(), // Monday YYYY-MM-DD
+  leagueGroup: int("leagueGroup").notNull(), // group number within the week
+  tier: mysqlEnum("tier", ["bronze", "silver", "gold", "platinum", "diamond"]).notNull().default("bronze"),
+  maxMembers: int("maxMembers").notNull().default(30),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type WeeklyLeague = typeof weeklyLeagues.$inferSelect;
+
+/**
+ * League members — links users to their weekly league.
+ */
+export const leagueMembers = mysqlTable("league_members", {
+  id: int("id").autoincrement().primaryKey(),
+  leagueId: int("leagueId").notNull(),
+  userId: int("userId").notNull(),
+  weeklyXp: int("weeklyXp").notNull().default(0),
+  rank: int("rank"), // calculated rank within league
+  previousTier: mysqlEnum("previousTier", ["bronze", "silver", "gold", "platinum", "diamond"]),
+  promoted: boolean("promoted").default(false),
+  demoted: boolean("demoted").default(false),
+});
+export type LeagueMember = typeof leagueMembers.$inferSelect;
+
+/**
+ * Celebration events — tracks milestone celebrations to show once.
+ */
+export const celebrationEvents = mysqlTable("celebration_events", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  eventType: mysqlEnum("eventType", [
+    "streak_7", "streak_30", "streak_100", "streak_365",
+    "level_up", "badge_unlock", "league_promote",
+    "first_kegel", "first_meditation", "first_journal",
+    "daily_goal_met", "weekly_champion"
+  ]).notNull(),
+  eventData: json("eventData"), // extra data (level number, badge name, etc.)
+  shown: boolean("shown").notNull().default(false),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type CelebrationEvent = typeof celebrationEvents.$inferSelect;

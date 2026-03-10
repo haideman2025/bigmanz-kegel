@@ -64,6 +64,13 @@
       "when": 1773118575654,
       "tag": "0008_lethal_starhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1773130672702,
+      "tag": "0009_futuristic_brother_voodoo",
+      "breakpoints": true
     }
   ]
 }

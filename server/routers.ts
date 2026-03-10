@@ -31,6 +31,12 @@ import {
   getActivitiesByDate, getAllBadges, getUserBadges, checkAndUnlockBadges,
   getActiveGrowthLoop, updateGrowthLoopProgress, getUserGrowthLoops,
   getUnifiedDailySummary,
+  // Duolingo-style engagement
+  getDailyGoal, setDailyGoal, getDailyProgress, addDailyMinutes,
+  getUserStreak, useStreakFreeze, getStreakCalendar,
+  getDailyPath, generateDailyPath, completePathNode,
+  getOrCreateLeague, addLeagueXp, getLeagueLeaderboard,
+  getPendingCelebrations, markCelebrationShown, checkReactivation,
 } from "./db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -745,7 +751,117 @@ ${input.context?.recentActivity ? `Hoạt động gần đây: ${input.context.r
     allLoops: protectedProcedure.query(async ({ ctx }) => {
       return getUserGrowthLoops(ctx.user.id);
     }),
+   }),
+
+  // ============================================================
+  // DUOLINGO-STYLE ENGAGEMENT SYSTEM
+  // ============================================================
+
+  // --- Daily Goals ---
+  dailyGoal: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const goal = await getDailyGoal(ctx.user.id);
+      return goal || { goalMinutes: 10, goalLabel: 'regular' as const };
+    }),
+    set: protectedProcedure
+      .input(z.object({
+        goalMinutes: z.number().min(5).max(20),
+        goalLabel: z.enum(['casual', 'regular', 'serious', 'intense']),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await setDailyGoal(ctx.user.id, input.goalMinutes, input.goalLabel);
+        return { success: true };
+      }),
+    progress: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ ctx, input }) => {
+        const progress = await getDailyProgress(ctx.user.id, input.date);
+        const goal = await getDailyGoal(ctx.user.id);
+        return {
+          minutesCompleted: progress?.minutesCompleted || 0,
+          goalMinutes: goal?.goalMinutes || 10,
+          goalMet: progress?.goalMet || false,
+          activitiesCount: progress?.activitiesCount || 0,
+        };
+      }),
+    addMinutes: protectedProcedure
+      .input(z.object({ date: z.string(), minutes: z.number().min(1) }))
+      .mutation(async ({ ctx, input }) => {
+        return addDailyMinutes(ctx.user.id, input.date, input.minutes);
+      }),
+  }),
+
+  // --- Enhanced Streaks ---
+  streak: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      return getUserStreak(ctx.user.id);
+    }),
+    calendar: protectedProcedure
+      .input(z.object({ month: z.string() })) // YYYY-MM
+      .query(async ({ ctx, input }) => {
+        return getStreakCalendar(ctx.user.id, input.month);
+      }),
+    useFreeze: protectedProcedure.mutation(async ({ ctx }) => {
+      const success = await useStreakFreeze(ctx.user.id);
+      return { success };
+    }),
+    reactivation: protectedProcedure.query(async ({ ctx }) => {
+      return checkReactivation(ctx.user.id);
+    }),
+  }),
+
+  // --- Daily Path ---
+  dailyPath: router({
+    get: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return generateDailyPath(ctx.user.id, input.date);
+      }),
+    completeNode: protectedProcedure
+      .input(z.object({ nodeId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const node = await completePathNode(ctx.user.id, input.nodeId);
+        if (node) {
+          // Add minutes to daily goal
+          await addDailyMinutes(ctx.user.id, node.date, node.estimatedMinutes);
+          // Add XP to league
+          const today = new Date();
+          const monday = new Date(today);
+          monday.setDate(today.getDate() - today.getDay() + 1);
+          const weekStart = monday.toISOString().split('T')[0];
+          await addLeagueXp(ctx.user.id, weekStart, node.xpReward);
+        }
+        return node;
+      }),
+  }),
+
+  // --- Weekly Leagues ---
+  league: router({
+    current: protectedProcedure.query(async ({ ctx }) => {
+      const today = new Date();
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - today.getDay() + 1);
+      const weekStart = monday.toISOString().split('T')[0];
+      return getOrCreateLeague(ctx.user.id, weekStart);
+    }),
+    leaderboard: protectedProcedure
+      .input(z.object({ leagueId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return getLeagueLeaderboard(input.leagueId);
+      }),
+  }),
+
+  // --- Celebrations ---
+  celebrations: router({
+    pending: protectedProcedure.query(async ({ ctx }) => {
+      return getPendingCelebrations(ctx.user.id);
+    }),
+    markShown: protectedProcedure
+      .input(z.object({ celebrationId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await markCelebrationShown(input.celebrationId);
+        return { success: true };
+      }),
   }),
 });
-
 export type AppRouter = typeof appRouter;

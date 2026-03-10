@@ -5,6 +5,7 @@ import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthGate } from "./components/AuthGate";
+import DailyPath from "./pages/DailyPath";
 import Home from "./pages/Home";
 import Training from "./pages/Training";
 import Programs from "./pages/Programs";
@@ -31,6 +32,8 @@ import RoutinesHub from "./pages/RoutinesHub";
 import HabitCalendar from "./pages/HabitCalendar";
 import PersonalizedRoute from "./pages/PersonalizedRoute";
 import { isGuidedFlowComplete } from "./pages/PersonalizedRoute";
+import League from "./pages/League";
+import StreakPage from "./pages/StreakPage";
 import AudioControls from "./components/AudioControls";
 import CoachChat from "./components/CoachChat";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
@@ -48,10 +51,10 @@ function withAuth(Component: React.ComponentType<any>) {
 }
 
 /**
- * Landing Route Logic:
- * - If user hasn't completed quiz → redirect to /assessment
- * - If user completed quiz but not logged in → redirect to /assessment/result (shows auth CTA)
- * - If user completed quiz AND logged in → show Home
+ * Landing Route Logic (Duolingo-style):
+ * 1. No quiz → /assessment (onboarding quiz first)
+ * 2. Quiz done, no guided flow → /my-journey (personalized path setup)
+ * 3. All done → DailyPath (main Duolingo-style daily activity screen)
  */
 function LandingRoute() {
   const quizDone = hasCompletedAssessment();
@@ -60,20 +63,19 @@ function LandingRoute() {
     return <Redirect to="/assessment" />;
   }
 
-  // Quiz done but guided flow not complete → show personalized route
   if (!isGuidedFlowComplete()) {
     return <Redirect to="/my-journey" />;
   }
 
-  // Quiz done & guided flow done → show Home (wrapped with AuthGate)
-  const AuthHome = withAuth(Home);
-  return <AuthHome />;
+  // Main screen: Duolingo-style Daily Path
+  const AuthDailyPath = withAuth(DailyPath);
+  return <AuthDailyPath />;
 }
 
 function Router() {
   return (
     <Switch>
-      {/* LANDING: Quiz-first flow */}
+      {/* LANDING: Quiz → Guided Flow → Daily Path */}
       <Route path="/" component={LandingRoute} />
 
       {/* PUBLIC routes - no auth needed */}
@@ -81,10 +83,15 @@ function Router() {
       <Route path="/assessment/result" component={AssessmentResult} />
       <Route path="/my-journey" component={PersonalizedRoute} />
 
-      {/* PROTECTED routes - require login */}
+      {/* MAIN TABS (Duolingo-style) */}
+      <Route path="/home" component={withAuth(Home)} />
+      <Route path="/programs" component={withAuth(Programs)} />
+      <Route path="/league" component={withAuth(League)} />
+      <Route path="/streak" component={withAuth(StreakPage)} />
+
+      {/* TRAINING routes */}
       <Route path="/training" component={withAuth(Training)} />
       <Route path="/training/:programId" component={withAuth(Training)} />
-      <Route path="/programs" component={withAuth(Programs)} />
       <Route path="/progress" component={withAuth(Progress)} />
       
       {/* ACADEMY routes */}
@@ -115,7 +122,7 @@ function Router() {
       {/* ROUTINES route */}
       <Route path="/routines" component={withAuth(RoutinesHub)} />
       
-      {/* CALENDAR route */}
+      {/* CALENDAR / PROFILE route */}
       <Route path="/calendar" component={withAuth(HabitCalendar)} />
       
       <Route path="/settings" component={withAuth(Settings)} />

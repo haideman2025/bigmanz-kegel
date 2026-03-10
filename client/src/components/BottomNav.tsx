@@ -1,18 +1,16 @@
 /**
- * DESIGN: Deep Current — Men's Health Platform
- * Bottom navigation with 5 tabs: Home, Body, Mind, Challenges, Learn
- * Body = Kegel + Stretching (via Home quick links)
- * Mind = Meditation + Journal + Routines (via Mind hub)
+ * DESIGN: Duolingo-inspired Bottom Navigation
+ * 5 tabs: Hành trình (Daily Path), Thân (Body), Tâm (Mind), Xếp hạng (League), Hồ sơ (Profile/Calendar)
  */
 import { useLocation, Link } from "wouter";
-import { Home, Dumbbell, Brain, Flame, CalendarDays } from "lucide-react";
+import { Compass, Dumbbell, Brain, Trophy, CalendarDays } from "lucide-react";
 
 const navItems = [
-  { path: "/", icon: Home, label: "Trang chủ" },
+  { path: "/", icon: Compass, label: "Hành trình" },
   { path: "/programs", icon: Dumbbell, label: "Thân" },
   { path: "/meditation", icon: Brain, label: "Tâm" },
-  { path: "/challenges", icon: Flame, label: "Thử thách" },
-  { path: "/calendar", icon: CalendarDays, label: "Lịch" },
+  { path: "/league", icon: Trophy, label: "Xếp hạng" },
+  { path: "/calendar", icon: CalendarDays, label: "Hồ sơ" },
 ];
 
 export default function BottomNav() {
@@ -22,7 +20,7 @@ export default function BottomNav() {
   const hiddenPaths = [
     "/training", "/assessment", "/settings", "/academy/lesson",
     "/stretch/session", "/stretch/assessment", "/stretch/upgrade",
-    "/meditation/session",
+    "/meditation/session", "/my-journey",
   ];
   if (hiddenPaths.some(p => location.startsWith(p))) return null;
 
