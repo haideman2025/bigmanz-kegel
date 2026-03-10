@@ -43,6 +43,13 @@
       "when": 1773055997395,
       "tag": "0005_cooing_wilson_fisk",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1773106318140,
+      "tag": "0006_thick_strong_guy",
+      "breakpoints": true
     }
   ]
 }

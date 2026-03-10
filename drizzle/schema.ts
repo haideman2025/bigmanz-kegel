@@ -252,3 +252,226 @@ export const userSubscriptions = mysqlTable("user_subscriptions", {
 });
 
 export type UserSubscription = typeof userSubscriptions.$inferSelect;
+
+// ========== MEDITATION & BREATHWORK ==========
+
+/**
+ * Meditation programs — guided meditation & breathwork programs.
+ */
+export const meditationPrograms = mysqlTable("meditation_programs", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  category: mysqlEnum("category", ["meditation", "breathwork", "sleep", "focus", "stress"]).notNull(),
+  durationDays: int("durationDays").notNull().default(28),
+  difficulty: mysqlEnum("difficulty", ["beginner", "intermediate", "advanced"]).notNull(),
+  imageUrl: text("imageUrl"),
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type MeditationProgram = typeof meditationPrograms.$inferSelect;
+
+/**
+ * Meditation sessions — individual sessions within a program.
+ */
+export const meditationSessions = mysqlTable("meditation_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  programId: varchar("programId", { length: 64 }).notNull(),
+  dayNumber: int("dayNumber").notNull(),
+  titleVi: varchar("titleVi", { length: 200 }).notNull(),
+  titleEn: varchar("titleEn", { length: 200 }).notNull(),
+  durationSeconds: int("durationSeconds").notNull().default(300),
+  guidanceVi: text("guidanceVi").notNull(), // step-by-step guidance text
+  technique: varchar("technique", { length: 100 }), // e.g. "box_breathing", "body_scan"
+  imageUrl: text("imageUrl"),
+});
+
+export type MeditationSession = typeof meditationSessions.$inferSelect;
+
+/**
+ * User meditation progress — tracks completed meditation sessions.
+ */
+export const userMeditationProgress = mysqlTable("user_meditation_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  sessionId: int("sessionId").notNull(),
+  programId: varchar("programId", { length: 64 }).notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+  durationActual: int("durationActual").notNull().default(0),
+  moodBefore: int("moodBefore"), // 1-5
+  moodAfter: int("moodAfter"), // 1-5
+});
+
+export type UserMeditationProgressRow = typeof userMeditationProgress.$inferSelect;
+
+// ========== JOURNALING ==========
+
+/**
+ * Journal entries — morning & evening reflections.
+ */
+export const journalEntries = mysqlTable("journal_entries", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: mysqlEnum("type", ["morning", "evening"]).notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  gratitude1: text("gratitude1"),
+  gratitude2: text("gratitude2"),
+  gratitude3: text("gratitude3"),
+  todayGoal: text("todayGoal"),
+  affirmation: text("affirmation"),
+  bestThing: text("bestThing"),
+  lesson: text("lesson"),
+  improvement: text("improvement"),
+  moodScore: int("moodScore"), // 1-5
+  freeText: text("freeText"), // optional free-form notes
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type JournalEntry = typeof journalEntries.$inferSelect;
+
+// ========== DAILY ROUTINES ==========
+
+/**
+ * Routine templates — pre-built morning/evening routines.
+ */
+export const routineTemplates = mysqlTable("routine_templates", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  category: mysqlEnum("category", ["morning", "evening", "midday", "workout"]).notNull(),
+  targetAgeMin: int("targetAgeMin").default(18),
+  targetAgeMax: int("targetAgeMax").default(60),
+  durationMinutes: int("durationMinutes").notNull().default(15),
+  activities: json("activities").notNull(), // [{name, duration, icon, description}]
+  imageUrl: text("imageUrl"),
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type RoutineTemplate = typeof routineTemplates.$inferSelect;
+
+/**
+ * User routines — user's active routines (from template or custom).
+ */
+export const userRoutines = mysqlTable("user_routines", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  templateId: varchar("templateId", { length: 64 }),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  category: mysqlEnum("category", ["morning", "evening", "midday", "workout"]).notNull(),
+  activities: json("activities").notNull(),
+  isActive: int("isActive").notNull().default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type UserRoutine = typeof userRoutines.$inferSelect;
+
+/**
+ * User routine logs — daily completion records.
+ */
+export const userRoutineLogs = mysqlTable("user_routine_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  routineId: int("routineId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  completedActivities: json("completedActivities"), // which activities were done
+  completionRate: int("completionRate").notNull().default(0), // 0-100%
+  startedAt: timestamp("startedAt"),
+  completedAt: timestamp("completedAt"),
+});
+
+export type UserRoutineLog = typeof userRoutineLogs.$inferSelect;
+
+// ========== 21-DAY CHALLENGES ==========
+
+/**
+ * Challenges — pre-built 21-day challenges.
+ */
+export const challenges = mysqlTable("challenges", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  nameVi: varchar("nameVi", { length: 200 }).notNull(),
+  nameEn: varchar("nameEn", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  category: mysqlEnum("category", ["fitness", "mindset", "discipline", "social", "health"]).notNull(),
+  durationDays: int("durationDays").notNull().default(21),
+  difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard", "extreme"]).notNull(),
+  dailyTask: text("dailyTask").notNull(), // what to do each day
+  rules: text("rules"), // challenge rules
+  imageUrl: text("imageUrl"),
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type Challenge = typeof challenges.$inferSelect;
+
+/**
+ * User challenges — tracks user participation in challenges.
+ */
+export const userChallenges = mysqlTable("user_challenges", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  challengeId: varchar("challengeId", { length: 64 }).notNull(),
+  startDate: varchar("startDate", { length: 10 }).notNull(),
+  currentDay: int("currentDay").notNull().default(0),
+  status: mysqlEnum("status", ["active", "completed", "abandoned"]).default("active").notNull(),
+  streakCount: int("streakCount").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type UserChallenge = typeof userChallenges.$inferSelect;
+
+/**
+ * User challenge logs — daily check-in for challenges.
+ */
+export const userChallengeLogs = mysqlTable("user_challenge_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  userChallengeId: int("userChallengeId").notNull(),
+  dayNumber: int("dayNumber").notNull(),
+  completed: int("completed").notNull().default(0), // 0 or 1
+  note: text("note"),
+  completedAt: timestamp("completedAt"),
+});
+
+export type UserChallengeLog = typeof userChallengeLogs.$inferSelect;
+
+// ========== SUBSCRIPTION TIERS (Age-Based) ==========
+
+/**
+ * Subscription tiers — age-based pricing plans.
+ */
+export const subscriptionTiers = mysqlTable("subscription_tiers", {
+  id: varchar("id", { length: 32 }).primaryKey(), // starter, growth, prime, legacy
+  nameVi: varchar("nameVi", { length: 100 }).notNull(),
+  nameEn: varchar("nameEn", { length: 100 }).notNull(),
+  description: text("description").notNull(),
+  targetAgeMin: int("targetAgeMin").notNull(),
+  targetAgeMax: int("targetAgeMax").notNull(),
+  priceWeekly: int("priceWeekly").notNull(), // VND
+  priceMonthly: int("priceMonthly").notNull(),
+  priceQuarterly: int("priceQuarterly").notNull(),
+  priceYearly: int("priceYearly").notNull(),
+  features: json("features").notNull(), // list of included features
+  color: varchar("color", { length: 32 }),
+  sortOrder: int("sortOrder").notNull().default(0),
+});
+
+export type SubscriptionTier = typeof subscriptionTiers.$inferSelect;
+
+// ========== MANZ SCORE ==========
+
+/**
+ * User MANZ score — composite self-development score.
+ */
+export const userManzScore = mysqlTable("user_manz_score", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  totalScore: int("totalScore").notNull().default(0), // 0-100
+  bodyScore: int("bodyScore").notNull().default(0), // 0-100
+  mindScore: int("mindScore").notNull().default(0), // 0-100
+  knowledgeScore: int("knowledgeScore").notNull().default(0), // 0-100
+  disciplineScore: int("disciplineScore").notNull().default(0), // 0-100
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserManzScore = typeof userManzScore.$inferSelect;

@@ -505,3 +505,306 @@ export async function checkSubscriptionAccess(userId: number): Promise<{ hasAcce
   
   return { hasAccess: false, tier: sub.tier, daysLeft: 0, isTrialExpired: false };
 }
+
+// ========== MEDITATION & BREATHWORK ==========
+
+import {
+  meditationPrograms, meditationSessions, userMeditationProgress,
+  journalEntries,
+  routineTemplates, userRoutines, userRoutineLogs,
+  challenges, userChallenges, userChallengeLogs,
+  subscriptionTiers, userManzScore,
+} from "../drizzle/schema";
+
+export async function getAllMeditationPrograms() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(meditationPrograms).orderBy(asc(meditationPrograms.sortOrder));
+}
+
+export async function getMeditationProgramById(programId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(meditationPrograms).where(eq(meditationPrograms.id, programId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getMeditationSessionsByProgram(programId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(meditationSessions)
+    .where(eq(meditationSessions.programId, programId))
+    .orderBy(asc(meditationSessions.dayNumber));
+}
+
+export async function getMeditationSessionById(sessionId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(meditationSessions).where(eq(meditationSessions.id, sessionId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function completeMeditationSession(
+  userId: number, sessionId: number, programId: string,
+  durationActual: number, moodBefore?: number, moodAfter?: number
+) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(userMeditationProgress).values({
+    userId, sessionId, programId, durationActual,
+    moodBefore: moodBefore ?? null,
+    moodAfter: moodAfter ?? null,
+  });
+  return { success: true };
+}
+
+export async function getUserMeditationProgress(userId: number, programId?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  if (programId) {
+    return db.select().from(userMeditationProgress).where(
+      and(eq(userMeditationProgress.userId, userId), eq(userMeditationProgress.programId, programId))
+    ).orderBy(desc(userMeditationProgress.completedAt));
+  }
+  return db.select().from(userMeditationProgress)
+    .where(eq(userMeditationProgress.userId, userId))
+    .orderBy(desc(userMeditationProgress.completedAt));
+}
+
+// ========== JOURNALING ==========
+
+export async function saveJournalEntry(
+  userId: number, type: 'morning' | 'evening', date: string,
+  data: {
+    gratitude1?: string; gratitude2?: string; gratitude3?: string;
+    todayGoal?: string; affirmation?: string;
+    bestThing?: string; lesson?: string; improvement?: string;
+    moodScore?: number; freeText?: string;
+  }
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  // Check if entry exists for this date+type
+  const existing = await db.select().from(journalEntries).where(
+    and(eq(journalEntries.userId, userId), eq(journalEntries.date, date), eq(journalEntries.type, type))
+  ).limit(1);
+
+  if (existing.length > 0) {
+    await db.update(journalEntries).set({
+      ...data,
+    }).where(eq(journalEntries.id, existing[0].id));
+    return { id: existing[0].id, updated: true };
+  } else {
+    const result = await db.insert(journalEntries).values({
+      userId, type, date, ...data,
+    });
+    return { id: result[0].insertId, updated: false };
+  }
+}
+
+export async function getJournalEntries(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(journalEntries)
+    .where(eq(journalEntries.userId, userId))
+    .orderBy(desc(journalEntries.date))
+    .limit(limit);
+}
+
+export async function getJournalEntryByDate(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(journalEntries)
+    .where(and(eq(journalEntries.userId, userId), eq(journalEntries.date, date)));
+}
+
+// ========== ROUTINES ==========
+
+export async function getAllRoutineTemplates() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(routineTemplates).orderBy(asc(routineTemplates.sortOrder));
+}
+
+export async function getUserRoutines(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userRoutines)
+    .where(and(eq(userRoutines.userId, userId), eq(userRoutines.isActive, 1)));
+}
+
+export async function createUserRoutine(
+  userId: number, templateId: string | null, nameVi: string,
+  category: 'morning' | 'evening' | 'midday' | 'workout', activities: unknown
+) {
+  const db = await getDb();
+  if (!db) return;
+  const result = await db.insert(userRoutines).values({
+    userId, templateId, nameVi, category, activities,
+  });
+  return { id: result[0].insertId };
+}
+
+export async function logRoutineCompletion(
+  userId: number, routineId: number, date: string,
+  completedActivities: unknown, completionRate: number
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  const existing = await db.select().from(userRoutineLogs).where(
+    and(eq(userRoutineLogs.userId, userId), eq(userRoutineLogs.routineId, routineId), eq(userRoutineLogs.date, date))
+  ).limit(1);
+
+  if (existing.length > 0) {
+    await db.update(userRoutineLogs).set({
+      completedActivities, completionRate, completedAt: new Date(),
+    }).where(eq(userRoutineLogs.id, existing[0].id));
+    return { updated: true };
+  }
+
+  await db.insert(userRoutineLogs).values({
+    userId, routineId, date, completedActivities, completionRate, startedAt: new Date(),
+  });
+  return { updated: false };
+}
+
+export async function getRoutineLogs(userId: number, routineId?: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  if (routineId) {
+    return db.select().from(userRoutineLogs)
+      .where(and(eq(userRoutineLogs.userId, userId), eq(userRoutineLogs.routineId, routineId)))
+      .orderBy(desc(userRoutineLogs.date))
+      .limit(limit);
+  }
+  return db.select().from(userRoutineLogs)
+    .where(eq(userRoutineLogs.userId, userId))
+    .orderBy(desc(userRoutineLogs.date))
+    .limit(limit);
+}
+
+// ========== CHALLENGES ==========
+
+export async function getAllChallenges() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(challenges).orderBy(asc(challenges.sortOrder));
+}
+
+export async function getChallengeById(challengeId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(challenges).where(eq(challenges.id, challengeId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function joinChallenge(userId: number, challengeId: string) {
+  const db = await getDb();
+  if (!db) return;
+
+  // Check if already active
+  const existing = await db.select().from(userChallenges).where(
+    and(eq(userChallenges.userId, userId), eq(userChallenges.challengeId, challengeId), eq(userChallenges.status, 'active'))
+  ).limit(1);
+  if (existing.length > 0) return { alreadyJoined: true, id: existing[0].id };
+
+  const today = new Date().toISOString().slice(0, 10);
+  const result = await db.insert(userChallenges).values({
+    userId, challengeId, startDate: today, currentDay: 0, status: 'active', streakCount: 0,
+  });
+  return { alreadyJoined: false, id: result[0].insertId };
+}
+
+export async function getUserActiveChallenges(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userChallenges)
+    .where(and(eq(userChallenges.userId, userId), eq(userChallenges.status, 'active')));
+}
+
+export async function checkInChallenge(userChallengeId: number, dayNumber: number, note?: string) {
+  const db = await getDb();
+  if (!db) return;
+
+  // Check if already checked in for this day
+  const existing = await db.select().from(userChallengeLogs).where(
+    and(eq(userChallengeLogs.userChallengeId, userChallengeId), eq(userChallengeLogs.dayNumber, dayNumber))
+  ).limit(1);
+  if (existing.length > 0) return { alreadyCheckedIn: true };
+
+  await db.insert(userChallengeLogs).values({
+    userChallengeId, dayNumber, completed: 1, note, completedAt: new Date(),
+  });
+
+  // Update user challenge progress
+  const uc = await db.select().from(userChallenges).where(eq(userChallenges.id, userChallengeId)).limit(1);
+  if (uc.length > 0) {
+    const challenge = await getChallengeById(uc[0].challengeId);
+    const newDay = dayNumber;
+    const newStreak = uc[0].streakCount + 1;
+    const isComplete = challenge && newDay >= challenge.durationDays;
+
+    await db.update(userChallenges).set({
+      currentDay: newDay,
+      streakCount: newStreak,
+      status: isComplete ? 'completed' : 'active',
+    }).where(eq(userChallenges.id, userChallengeId));
+  }
+
+  return { alreadyCheckedIn: false };
+}
+
+export async function getChallengeLogs(userChallengeId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userChallengeLogs)
+    .where(eq(userChallengeLogs.userChallengeId, userChallengeId))
+    .orderBy(asc(userChallengeLogs.dayNumber));
+}
+
+// ========== SUBSCRIPTION TIERS ==========
+
+export async function getAllSubscriptionTiers() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(subscriptionTiers).orderBy(asc(subscriptionTiers.sortOrder));
+}
+
+// ========== MANZ SCORE ==========
+
+export async function updateManzScore(
+  userId: number, bodyScore: number, mindScore: number,
+  knowledgeScore: number, disciplineScore: number
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  const totalScore = Math.round((bodyScore + mindScore + knowledgeScore + disciplineScore) / 4);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const existing = await db.select().from(userManzScore).where(
+    and(eq(userManzScore.userId, userId), eq(userManzScore.date, today))
+  ).limit(1);
+
+  if (existing.length > 0) {
+    await db.update(userManzScore).set({
+      totalScore, bodyScore, mindScore, knowledgeScore, disciplineScore,
+    }).where(eq(userManzScore.id, existing[0].id));
+  } else {
+    await db.insert(userManzScore).values({
+      userId, totalScore, bodyScore, mindScore, knowledgeScore, disciplineScore, date: today,
+    });
+  }
+  return { totalScore, bodyScore, mindScore, knowledgeScore, disciplineScore, date: today };
+}
+
+export async function getManzScoreHistory(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userManzScore)
+    .where(eq(userManzScore.userId, userId))
+    .orderBy(desc(userManzScore.date))
+    .limit(limit);
+}

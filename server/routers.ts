@@ -13,6 +13,15 @@ import {
   saveStretchAssessment, getStretchAssessment,
   completeStretchDay, getUserStretchProgress,
   getUserSubscription, createOrUpdateSubscription, checkSubscriptionAccess,
+  // New Phase 1 imports
+  getAllMeditationPrograms, getMeditationProgramById, getMeditationSessionsByProgram,
+  getMeditationSessionById, completeMeditationSession, getUserMeditationProgress,
+  saveJournalEntry, getJournalEntries, getJournalEntryByDate,
+  getAllRoutineTemplates, getUserRoutines, createUserRoutine, logRoutineCompletion, getRoutineLogs,
+  getAllChallenges, getChallengeById, joinChallenge, getUserActiveChallenges,
+  checkInChallenge, getChallengeLogs,
+  getAllSubscriptionTiers,
+  updateManzScore, getManzScoreHistory,
 } from "./db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -124,12 +133,10 @@ export const appRouter = router({
 
   // ========== STRETCHING & FLEXIBILITY ==========
   stretch: router({
-    // Get all programs
     programs: publicProcedure.query(async () => {
       return getAllStretchPrograms();
     }),
 
-    // Get single program with days overview
     program: publicProcedure
       .input(z.object({ programId: z.string() }))
       .query(async ({ input }) => {
@@ -138,7 +145,6 @@ export const appRouter = router({
         return { program, days };
       }),
 
-    // Get day exercises for a specific program day
     dayExercises: publicProcedure
       .input(z.object({ programId: z.string(), dayNumber: z.number() }))
       .query(async ({ input }) => {
@@ -147,12 +153,10 @@ export const appRouter = router({
         return getStretchDayWithExercises(day.id);
       }),
 
-    // Get all exercises (library)
     exercises: publicProcedure.query(async () => {
       return getAllStretchExercises();
     }),
 
-    // Save stretch assessment
     saveAssessment: protectedProcedure
       .input(z.object({
         answers: z.any(),
@@ -161,7 +165,6 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         await saveStretchAssessment(ctx.user.id, input.answers, input.recommendedProgramId, input.flexibilityIndex);
-        // Auto-start free trial if no subscription exists
         const sub = await getUserSubscription(ctx.user.id);
         if (!sub) {
           await createOrUpdateSubscription(ctx.user.id, 'free');
@@ -169,12 +172,10 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    // Get stretch assessment
     getAssessment: protectedProcedure.query(async ({ ctx }) => {
       return getStretchAssessment(ctx.user.id);
     }),
 
-    // Complete a stretch day
     completeDay: protectedProcedure
       .input(z.object({
         programId: z.string(),
@@ -186,7 +187,6 @@ export const appRouter = router({
         return completeStretchDay(ctx.user.id, input.programId, input.dayNumber, input.durationSeconds, input.exercisesCompleted);
       }),
 
-    // Get user stretch progress
     progress: protectedProcedure
       .input(z.object({ programId: z.string().optional() }).optional())
       .query(async ({ ctx, input }) => {
@@ -194,14 +194,186 @@ export const appRouter = router({
       }),
   }),
 
+  // ========== MEDITATION & BREATHWORK ==========
+  meditation: router({
+    // Get all meditation programs
+    programs: publicProcedure.query(async () => {
+      return getAllMeditationPrograms();
+    }),
+
+    // Get single program with sessions
+    program: publicProcedure
+      .input(z.object({ programId: z.string() }))
+      .query(async ({ input }) => {
+        const program = await getMeditationProgramById(input.programId);
+        const sessions = await getMeditationSessionsByProgram(input.programId);
+        return { program, sessions };
+      }),
+
+    // Get single session
+    session: publicProcedure
+      .input(z.object({ sessionId: z.number() }))
+      .query(async ({ input }) => {
+        return getMeditationSessionById(input.sessionId);
+      }),
+
+    // Complete a meditation session
+    complete: protectedProcedure
+      .input(z.object({
+        sessionId: z.number(),
+        programId: z.string(),
+        durationActual: z.number(),
+        moodBefore: z.number().optional(),
+        moodAfter: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return completeMeditationSession(
+          ctx.user.id, input.sessionId, input.programId,
+          input.durationActual, input.moodBefore, input.moodAfter
+        );
+      }),
+
+    // Get user meditation progress
+    progress: protectedProcedure
+      .input(z.object({ programId: z.string().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getUserMeditationProgress(ctx.user.id, input?.programId);
+      }),
+  }),
+
+  // ========== JOURNALING ==========
+  journal: router({
+    // Save a journal entry (morning or evening)
+    save: protectedProcedure
+      .input(z.object({
+        type: z.enum(['morning', 'evening']),
+        date: z.string(),
+        gratitude1: z.string().optional(),
+        gratitude2: z.string().optional(),
+        gratitude3: z.string().optional(),
+        todayGoal: z.string().optional(),
+        affirmation: z.string().optional(),
+        bestThing: z.string().optional(),
+        lesson: z.string().optional(),
+        improvement: z.string().optional(),
+        moodScore: z.number().optional(),
+        freeText: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { type, date, ...data } = input;
+        return saveJournalEntry(ctx.user.id, type, date, data);
+      }),
+
+    // Get journal entries (recent)
+    list: protectedProcedure
+      .input(z.object({ limit: z.number().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getJournalEntries(ctx.user.id, input?.limit ?? 30);
+      }),
+
+    // Get entries for a specific date
+    byDate: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getJournalEntryByDate(ctx.user.id, input.date);
+      }),
+  }),
+
+  // ========== ROUTINES ==========
+  routines: router({
+    // Get all routine templates
+    templates: publicProcedure.query(async () => {
+      return getAllRoutineTemplates();
+    }),
+
+    // Get user's active routines
+    myRoutines: protectedProcedure.query(async ({ ctx }) => {
+      return getUserRoutines(ctx.user.id);
+    }),
+
+    // Create a routine from template or custom
+    create: protectedProcedure
+      .input(z.object({
+        templateId: z.string().nullable(),
+        nameVi: z.string(),
+        category: z.enum(['morning', 'evening', 'midday', 'workout']),
+        activities: z.any(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return createUserRoutine(ctx.user.id, input.templateId, input.nameVi, input.category, input.activities);
+      }),
+
+    // Log routine completion
+    logCompletion: protectedProcedure
+      .input(z.object({
+        routineId: z.number(),
+        date: z.string(),
+        completedActivities: z.any(),
+        completionRate: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return logRoutineCompletion(ctx.user.id, input.routineId, input.date, input.completedActivities, input.completionRate);
+      }),
+
+    // Get routine logs
+    logs: protectedProcedure
+      .input(z.object({ routineId: z.number().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getRoutineLogs(ctx.user.id, input?.routineId);
+      }),
+  }),
+
+  // ========== 21-DAY CHALLENGES ==========
+  challenges: router({
+    // Get all available challenges
+    list: publicProcedure.query(async () => {
+      return getAllChallenges();
+    }),
+
+    // Get challenge details
+    detail: publicProcedure
+      .input(z.object({ challengeId: z.string() }))
+      .query(async ({ input }) => {
+        return getChallengeById(input.challengeId);
+      }),
+
+    // Join a challenge
+    join: protectedProcedure
+      .input(z.object({ challengeId: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        return joinChallenge(ctx.user.id, input.challengeId);
+      }),
+
+    // Get user's active challenges
+    active: protectedProcedure.query(async ({ ctx }) => {
+      return getUserActiveChallenges(ctx.user.id);
+    }),
+
+    // Check in for a challenge day
+    checkIn: protectedProcedure
+      .input(z.object({
+        userChallengeId: z.number(),
+        dayNumber: z.number(),
+        note: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return checkInChallenge(input.userChallengeId, input.dayNumber, input.note);
+      }),
+
+    // Get challenge logs
+    logs: protectedProcedure
+      .input(z.object({ userChallengeId: z.number() }))
+      .query(async ({ input }) => {
+        return getChallengeLogs(input.userChallengeId);
+      }),
+  }),
+
   // ========== SUBSCRIPTION ==========
   subscription: router({
-    // Get current subscription status
     status: protectedProcedure.query(async ({ ctx }) => {
       return checkSubscriptionAccess(ctx.user.id);
     }),
 
-    // Start free trial
     startTrial: protectedProcedure.mutation(async ({ ctx }) => {
       const existing = await getUserSubscription(ctx.user.id);
       if (existing) return { success: false, message: 'Bạn đã có gói đăng ký' };
@@ -209,7 +381,6 @@ export const appRouter = router({
       return { success: true, message: 'Đã kích hoạt 7 ngày dùng thử miễn phí!' };
     }),
 
-    // Upgrade subscription (placeholder for Stripe integration)
     upgrade: protectedProcedure
       .input(z.object({
         tier: z.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
@@ -217,6 +388,33 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         await createOrUpdateSubscription(ctx.user.id, input.tier);
         return { success: true, message: `Đã nâng cấp lên gói ${input.tier}` };
+      }),
+
+    // Get age-based subscription tiers
+    tiers: publicProcedure.query(async () => {
+      return getAllSubscriptionTiers();
+    }),
+  }),
+
+  // ========== MANZ SCORE ==========
+  manzScore: router({
+    // Update MANZ score
+    update: protectedProcedure
+      .input(z.object({
+        bodyScore: z.number(),
+        mindScore: z.number(),
+        knowledgeScore: z.number(),
+        disciplineScore: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return updateManzScore(ctx.user.id, input.bodyScore, input.mindScore, input.knowledgeScore, input.disciplineScore);
+      }),
+
+    // Get score history
+    history: protectedProcedure
+      .input(z.object({ limit: z.number().optional() }).optional())
+      .query(async ({ ctx, input }) => {
+        return getManzScoreHistory(ctx.user.id, input?.limit ?? 30);
       }),
   }),
 

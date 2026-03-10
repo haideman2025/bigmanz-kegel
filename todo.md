@@ -146,3 +146,29 @@
 - [x] Upload all images to CDN (50/50)
 - [x] Update database imageUrl field for each exercise (50/50)
 - [x] Update StretchSession UI to display exercise images
+
+## App Expansion Phase 1: Meditation & Journaling + Routines + Challenges
+- [x] Database schema: meditation_programs, meditation_sessions, user_meditation_progress
+- [x] Database schema: journal_entries
+- [x] Database schema: routine_templates, user_routines, user_routine_logs
+- [x] Database schema: challenges, user_challenges, user_challenge_logs
+- [x] Database schema: subscription_tiers (age-based pricing), manz_scores
+- [x] Seed data: meditation programs + sessions (5 programs × 28 days = 140 sessions)
+- [x] Seed data: routine templates (6 templates: morning/evening × 3 age groups)
+- [x] Seed data: 21-day challenges (10 challenges across 5 categories)
+- [x] Seed data: subscription tiers (STARTER/GROWTH/PRIME/LEGACY)
+- [x] tRPC API: meditation procedures (programs, sessions, complete, progress)
+- [x] tRPC API: journal procedures (save, list, byDate)
+- [x] tRPC API: routine procedures (templates, create, logCompletion, logs)
+- [x] tRPC API: challenge procedures (list, join, checkIn, logs)
+- [x] tRPC API: subscription tier procedures + MANZ score procedures
+- [x] Frontend: MeditationHub page (program browser with category filter)
+- [x] Frontend: MeditationProgram page (28-day session list with progress)
+- [x] Frontend: MeditationSession page (timer, breathing animation, mood tracking)
+- [x] Frontend: Journal page (morning/evening with gratitude, goals, mood)
+- [x] Frontend: RoutinesHub page (templates, activate, daily completion)
+- [x] Frontend: ChallengesHub page (browse, join, check-in, streak tracking)
+- [x] Frontend: Updated Home with Quick Access grid (Thiền, Nhật ký, Thử thách, Routines)
+- [ ] Frontend: Age-based pricing/upgrade page (pending)
+- [x] Update BottomNav with new navigation structure (Trang chủ, Thân, Tâm, Thử thách, Trí)
+- [x] Write vitest tests for all new features (20 tests passing)

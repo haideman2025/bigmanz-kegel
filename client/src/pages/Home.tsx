@@ -21,6 +21,10 @@ import {
   Settings,
   GraduationCap,
   Zap,
+  Wind,
+  BookMarked,
+  Target,
+  Activity,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useExercise } from "@/contexts/ExerciseContext";
@@ -291,8 +295,8 @@ export default function Home() {
               subtitle="Sức khỏe tinh thần"
               description="Thiền thở, Box Breathing, Wim Hof — giảm stress, tăng testosterone tự nhiên"
               color="oklch(0.70 0.14 160)"
-              onClick={() => navigate("/programs?tab=meditation")}
-              tag="3 chương trình"
+              onClick={() => navigate("/meditation")}
+              tag="5 chương trình"
             />
 
             {/* TRÍ — Knowledge */}
@@ -410,6 +414,45 @@ export default function Home() {
               <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </div>
           </button>
+        </motion.div>
+      </div>
+
+      {/* Quick Access — New Features */}
+      <div className="relative z-10 px-4 mt-5">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.68 }}
+        >
+          <h2 className="text-[11px] font-medium text-muted-foreground mb-3 font-display tracking-[0.15em] uppercase">
+            Hành trình phát triển
+          </h2>
+          <div className="grid grid-cols-4 gap-2">
+            <QuickAccessItem
+              icon={<Wind className="w-5 h-5" />}
+              label="Thiền"
+              color="oklch(0.70 0.14 270)"
+              onClick={() => navigate("/meditation")}
+            />
+            <QuickAccessItem
+              icon={<BookMarked className="w-5 h-5" />}
+              label="Nhật ký"
+              color="oklch(0.75 0.12 80)"
+              onClick={() => navigate("/journal")}
+            />
+            <QuickAccessItem
+              icon={<Target className="w-5 h-5" />}
+              label="Thử thách"
+              color="oklch(0.65 0.18 20)"
+              onClick={() => navigate("/challenges")}
+            />
+            <QuickAccessItem
+              icon={<Activity className="w-5 h-5" />}
+              label="Routines"
+              color="oklch(0.72 0.15 195)"
+              onClick={() => navigate("/routines")}
+            />
+          </div>
         </motion.div>
       </div>
 
@@ -533,6 +576,32 @@ function PillarCard({
           <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
         </div>
       </div>
+    </button>
+  );
+}
+
+function QuickAccessItem({
+  icon,
+  label,
+  color,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  color: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex flex-col items-center gap-1.5 p-3 rounded-xl active:scale-[0.97] transition-transform"
+      style={{
+        background: `${color}08`,
+        border: `1px solid ${color}20`,
+      }}
+    >
+      <div style={{ color }}>{icon}</div>
+      <span className="text-[10px] font-medium text-foreground/80">{label}</span>
     </button>
   );
 }

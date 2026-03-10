@@ -21,6 +21,12 @@ import StretchAssessment from "./pages/StretchAssessment";
 import StretchDashboard from "./pages/StretchDashboard";
 import StretchSession from "./pages/StretchSession";
 import StretchUpgrade from "./pages/StretchUpgrade";
+import MeditationHub from "./pages/MeditationHub";
+import MeditationProgram from "./pages/MeditationProgram";
+import MeditationSession from "./pages/MeditationSession";
+import Journal from "./pages/Journal";
+import ChallengesHub from "./pages/ChallengesHub";
+import RoutinesHub from "./pages/RoutinesHub";
 import { ExerciseProvider } from "./contexts/ExerciseContext";
 import { hasCompletedAssessment } from "./pages/Assessment";
 
@@ -69,7 +75,7 @@ function Router() {
       <Route path="/programs" component={withAuth(Programs)} />
       <Route path="/progress" component={withAuth(Progress)} />
       
-      {/* ACADEMY routes - /learn redirects to Academy */}
+      {/* ACADEMY routes */}
       <Route path="/learn" component={withAuth(Academy)} />
       <Route path="/academy/course/:courseId" component={withAuth(CourseDetail)} />
       <Route path="/academy/lesson/:lessonId" component={withAuth(LessonViewer)} />
@@ -81,6 +87,20 @@ function Router() {
       <Route path="/stretch" component={withAuth(StretchDashboard)} />
       <Route path="/stretch/session/:programId/:day" component={withAuth(StretchSession)} />
       <Route path="/stretch/upgrade" component={withAuth(StretchUpgrade)} />
+      
+      {/* MEDITATION routes */}
+      <Route path="/meditation" component={withAuth(MeditationHub)} />
+      <Route path="/meditation/:programId" component={withAuth(MeditationProgram)} />
+      <Route path="/meditation/session/:sessionId" component={withAuth(MeditationSession)} />
+      
+      {/* JOURNAL route */}
+      <Route path="/journal" component={withAuth(Journal)} />
+      
+      {/* CHALLENGES route */}
+      <Route path="/challenges" component={withAuth(ChallengesHub)} />
+      
+      {/* ROUTINES route */}
+      <Route path="/routines" component={withAuth(RoutinesHub)} />
       
       <Route path="/settings" component={withAuth(Settings)} />
       <Route path="/admin" component={withAuth(AdminDashboard)} />

@@ -1,23 +1,30 @@
 /**
  * DESIGN: Deep Current — Men's Health Platform
- * Bottom navigation with 5 tabs: Home, Programs, Progress, Learn, Shop
+ * Bottom navigation with 5 tabs: Home, Body, Mind, Challenges, Learn
+ * Body = Kegel + Stretching (via Home quick links)
+ * Mind = Meditation + Journal + Routines (via Mind hub)
  */
 import { useLocation, Link } from "wouter";
-import { Home, Waves, BarChart3, BookOpen, Activity } from "lucide-react";
+import { Home, Dumbbell, Brain, Flame, BookOpen } from "lucide-react";
 
 const navItems = [
   { path: "/", icon: Home, label: "Trang chủ" },
-  { path: "/programs", icon: Waves, label: "Kegel" },
-  { path: "/stretch", icon: Activity, label: "Stretching" },
-  { path: "/progress", icon: BarChart3, label: "Tiến trình" },
-  { path: "/learn", icon: BookOpen, label: "Kiến thức" },
+  { path: "/programs", icon: Dumbbell, label: "Thân" },
+  { path: "/meditation", icon: Brain, label: "Tâm" },
+  { path: "/challenges", icon: Flame, label: "Thử thách" },
+  { path: "/learn", icon: BookOpen, label: "Trí" },
 ];
 
 export default function BottomNav() {
   const [location] = useLocation();
 
-  // Hide nav during training, assessment, and settings
-  if (location.startsWith("/training") || location.startsWith("/assessment") || location.startsWith("/settings") || location.startsWith("/academy/lesson") || location.startsWith("/stretch/session") || location.startsWith("/stretch/assessment") || location.startsWith("/stretch/upgrade")) return null;
+  // Hide nav during training, assessment, sessions, and settings
+  const hiddenPaths = [
+    "/training", "/assessment", "/settings", "/academy/lesson",
+    "/stretch/session", "/stretch/assessment", "/stretch/upgrade",
+    "/meditation/session",
+  ];
+  if (hiddenPaths.some(p => location.startsWith(p))) return null;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[480px]">
